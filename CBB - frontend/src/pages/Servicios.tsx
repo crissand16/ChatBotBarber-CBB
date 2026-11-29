@@ -56,13 +56,6 @@ function Servicios() {
   }, []);
 
 
-   const abrirFormularioNuevo = () => {
-    setIdEditando(null);
-    setFormulario(FORMULARIO_VACIO);
-    setErrorFormulario('');
-    setMostrarFormulario(true);
-  };
-
   const iniciarEdicion = (servicio: Servicio) => {
     setIdEditando(servicio.id_servicios);
     setFormulario({

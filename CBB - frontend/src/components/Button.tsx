@@ -6,11 +6,14 @@ function Button({
   variant = 'success',
   disabled = false,
   onClick,
+  className = '',
+  ...rest
 }: ButtonProps) {
   return (
     <button
+      {...rest}
       type={type}
-      className={`btn btn-${variant}`}
+      className={`btn btn-${variant} ${className}`.trim()}
       disabled={disabled}
       onClick={onClick}
     >
