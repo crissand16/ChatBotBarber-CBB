@@ -18,7 +18,7 @@ from app.routes.usuario_routes import router as usuario_routes
 from app.utils.scheduler import iniciar_scheduler
 from app.utils.response import response_error
 from app.utils.auth import get_usuario_actual, requerir_roles
-
+from app.routes.verificacion_routes import router as verificacion_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -84,7 +84,7 @@ app.include_router(pqr_routes, prefix=API_PREFIX)
 
 app.include_router(reporte_routes, prefix=API_PREFIX,
                    dependencies=[Depends(requerir_roles("admin"))])
-
+app.include_router(verificacion_routes, prefix=API_PREFIX)
 # usuario_routes mezcla rutas públicas (login, registro) con privadas:
 # se protege ruta por ruta.
 app.include_router(usuario_routes, prefix=API_PREFIX)

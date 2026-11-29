@@ -26,6 +26,8 @@ from app.controllers.agenda_controller import (
     obtener_agendas_por_fecha,
     cancelar_agenda
 )
+#importacion de usuarios 29/11/2026
+from app.models.usuario import Usuario
 
 from app.utils.response import (
     response_success,

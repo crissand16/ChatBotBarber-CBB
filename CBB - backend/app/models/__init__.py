@@ -7,7 +7,7 @@ from .servicio_disponibilidad import ServicioDisponibilidad
 from .detalle import Detalle
 from .factura import Factura
 from .pqr import Pqr
-
+from .verificacion_email import VerificacionEmail
 __all__ = [
     "Usuario",
     "Agenda",
@@ -16,5 +16,6 @@ __all__ = [
     "ServicioDisponibilidad",
     "Detalle",
     "Factura",
-    "Pqr"
+    "Pqr",
+    "VerificacionEmail"
 ]
