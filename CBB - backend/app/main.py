@@ -6,7 +6,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config.database import engine
-from app.models import Pqr
+from app.models import Pqr, VerificacionEmail
 from app.routes.agenda_routes import router as agenda_routes
 from app.routes.detalle_routes import router as detalle_routes
 from app.routes.disponibilidad_routes import router as disponibilidad_routes
@@ -42,6 +42,14 @@ try:
     Pqr.__table__.create(bind=engine, checkfirst=True)
 except Exception as error:
     print(f"No se pudo verificar/crear la tabla pqr: {error}")
+
+# Igual que el buzón PQR: la tabla de códigos OTP se crea sola si falta.
+# La columna usuario.email_verificado NO se crea aquí: requiere la
+# migración database/13 - MIGRAR_OTP.sql en bases ya existentes.
+try:
+    VerificacionEmail.__table__.create(bind=engine, checkfirst=True)
+except Exception as error:
+    print(f"No se pudo verificar/crear la tabla verificaciones_email: {error}")
 
 # 2. CREACIÓN DE LA APLICACIÓN
 app = FastAPI(lifespan=lifespan)

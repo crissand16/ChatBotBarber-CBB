@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.config.database import get_db
@@ -31,6 +33,8 @@ from app.utils.response import (
     response_success,
     response_error
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
         prefix="/usuarios",
@@ -238,6 +242,9 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
 
     except Exception:
         db.rollback()
+        # Antes el 500 ocultaba la causa real (columna/falta de tabla/SMTP).
+        # Se deja el log en el servidor sin exponerlo en la respuesta.
+        logger.exception("Error al registrar usuario")
         return response_error(
             mensaje="No fue posible completar el registro o enviar el código",
             error="USUARIO_CREATE_FAILED",
