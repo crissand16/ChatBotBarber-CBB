@@ -146,6 +146,7 @@ def verificar_contrasena(db: Session, usuario: Usuario, contrasena_plana: str) -
 # LOGIN SIMPLE
 # =========================================================
 
+
 def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
     usuario = (
         db.query(Usuario)
@@ -160,14 +161,12 @@ def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
         return None
 
     return {
-        "logueado": True,
         "id_usuario": usuario.id_usuario,
         "nombres": usuario.nombres_usuario,
         "apellidos": usuario.apellidos_usuario,
         "correo": usuario.correo_usuario,
         "rol": usuario.rol_usuario,
-        "token": crear_token(usuario.id_usuario, usuario.rol_usuario),
-        "token_type": "bearer",  # Devolver el token
+        "email_verificado": usuario.email_verificado
     }
 
 

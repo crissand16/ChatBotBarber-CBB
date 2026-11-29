@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.utils.auth import get_usuario_actual, requerir_roles
-
+from app.controllers.verificacion_controller import crear_y_enviar_codigo
 
 from app.schema.usuario_schema import (
     LoginRequest, UsuarioCreate, UsuarioOut, UsuarioPerfilUpdate
@@ -202,18 +202,29 @@ def consultar_usuario(
 # REGISTRAR USUARIO
 # =========================================================
 
+
 @router.post("/registro")
 def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
     try:
         datos_registro = datos.model_dump()
-        # El registro público SIEMPRE crea clientes: nadie puede auto-asignarse
-        # el rol "admin" o "especialista" enviándolo en el body.
         datos_registro["rol_usuario"] = "cliente"
+
         nuevo_usuario = registrar_usuario(db, datos_registro)
 
+        resultado = crear_y_enviar_codigo(
+            db,
+            nuevo_usuario.correo_usuario,
+            "REGISTRO"
+        )
+
         return response_success(
-            mensaje="Usuario registrado exitosamente",
-            data=UsuarioOut.model_validate(nuevo_usuario).model_dump(),
+            mensaje="Registro iniciado. Revisa tu correo para verificar la cuenta.",
+            data={
+                "correo": nuevo_usuario.correo_usuario,
+                "email_verificado": False,
+                "verificacion_requerida": True,
+                "expira_en_segundos": resultado["expira_en_segundos"]
+            },
             code=201
         )
 
@@ -225,11 +236,11 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
             code=409
         )
 
-    except Exception as error:
+    except Exception:
         db.rollback()
         return response_error(
-            mensaje="Error al registrar usuario",
-            error=str(error),
+            mensaje="No fue posible completar el registro o enviar el código",
+            error="USUARIO_CREATE_FAILED",
             code=500
         )
 
@@ -237,6 +248,7 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
 # =========================================================
 # LOGIN
 # =========================================================
+
 
 @router.post("/login")
 def login(datos: LoginRequest, db: Session = Depends(get_db)):
@@ -255,18 +267,44 @@ def login(datos: LoginRequest, db: Session = Depends(get_db)):
                 data={"logueado": False}
             )
 
+        if not usuario["email_verificado"]:
+            return response_error(
+                mensaje="Debes verificar tu correo antes de iniciar sesión. Solicita un nuevo código de registro.",
+                error="EMAIL_NOT_VERIFIED",
+                code=403
+            )
+
+        resultado = crear_y_enviar_codigo(
+            db,
+            usuario["correo"],
+            "LOGIN"
+        )
+
         return response_success(
-            mensaje="Login exitoso",
-            data=usuario,
+            mensaje="Código de inicio de sesión enviado a tu correo",
+            data={
+                "correo": usuario["correo"],
+                "verificacion_requerida": True,
+                "expira_en_segundos": resultado["expira_en_segundos"]
+            },
             code=200
         )
 
-    except Exception as error:
+    except ValueError as error:
         return response_error(
-            mensaje="Error al realizar login",
-            error=str(error),
+            mensaje=str(error),
+            error="LOGIN_VERIFICATION_FAILED",
+            code=429
+        )
+
+    except Exception:
+        db.rollback()
+        return response_error(
+            mensaje="Error al iniciar el proceso de autenticación",
+            error="LOGIN_ERROR",
             code=500
         )
+
 
 
 # =========================================================
