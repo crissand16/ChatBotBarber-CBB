@@ -10,5 +10,7 @@ export interface ButtonProps {
   type?: 'button' | 'submit' | 'reset';
   variant?: ButtonVariant;
   disabled?: boolean;
+  // Texto que se muestra al pasar el cursor (útil en botones de solo ícono).
+  title?: string;
   onClick?: () => void;
 }

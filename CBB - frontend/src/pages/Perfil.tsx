@@ -10,7 +10,13 @@ import Button from '../components/Button';
 
 import type {PerfilFormState,} from '../interfaces/PerfilFormInter';
 
-import {obtenerUsuarioPorId,editarPerfilCliente} from '../services/usuarioService';
+import {
+  obtenerUsuarioPorId,
+  editarPerfilCliente,
+  editarEspecialista,
+  editarPerfilAdmin,
+} from '../services/usuarioService';
+import type { Usuario, UsuarioPerfilUpdate } from '../interfaces/UsuarioInter';
 
 import { obtenerMensajeError } from '../services/apiError';
 import { validarPerfil } from '../services/validaciones';
@@ -21,6 +27,7 @@ import {
   aPayloadPerfil,
 } from '../services/perfilForm';
 
+
 import '../App.css';
 
 const ROL_ETIQUETA: Record<string, string> = {
@@ -29,13 +36,25 @@ const ROL_ETIQUETA: Record<string, string> = {
   admin: 'Administrador',
 };
 
+// Cada rol tiene su propio endpoint de edición de perfil en el backend.
+// En los tres casos el JWT garantiza que cada usuario solo modifique el suyo.
+const EDITAR_PERFIL_POR_ROL: Record<
+  string,
+  (id: string, datos: UsuarioPerfilUpdate) => Promise<Usuario>
+> = {
+  cliente: editarPerfilCliente,
+  especialista: editarEspecialista,
+  admin: editarPerfilAdmin,
+};
+
+
 function Perfil() {
   const { usuario, iniciarSesion } = useAuth();
 
    const idUsuario = usuario?.id_usuario;
   // Solo el cliente edita su propio perfil. Los datos de los especialistas los
   // modifica únicamente el administrador, desde la pantalla Equipo.
-  const puedeEditarPerfil = usuario?.rol === 'cliente' ;
+  const puedeEditarPerfil = !!usuario && usuario.rol in EDITAR_PERFIL_POR_ROL;
   const [formulario, setFormulario] = useState<PerfilFormState>(FORMULARIO_PERFIL_VACIO);
   const [cargandoPerfil, setCargandoPerfil] = useState<boolean>(false);
   const [guardandoPerfil, setGuardandoPerfil] = useState<boolean>(false);
@@ -80,12 +99,16 @@ function Perfil() {
       return;
     }
 
+    const editarPerfil = EDITAR_PERFIL_POR_ROL[usuario.rol];
+    if (!editarPerfil) return;
+
     setGuardandoPerfil(true);
     try {
-      const actualizado = await editarPerfilCliente(
+      const actualizado = await editarPerfil(
             usuario.id_usuario, 
             aPayloadPerfil(formulario)
-          );
+      );
+
 
       // Se actualiza la sesión para que el menú lateral muestre el nombre nuevo.
       iniciarSesion({

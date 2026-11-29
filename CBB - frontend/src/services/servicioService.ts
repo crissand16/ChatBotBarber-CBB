@@ -27,3 +27,10 @@ export const actualizarServicio = async (
   const { data } = await api.put<ApiResponse<Servicio>>(`/servicios/${id}`, datos);
   return data.data;
 };
+
+// Solo el administrador puede eliminar (el backend responde 403 al resto).
+// Responde 409 si el servicio ya tiene disponibilidad u órdenes asociadas.
+export const eliminarServicio = async (id: number): Promise<void> => {
+  await api.delete<ApiResponse<null>>(`/servicios/${id}`);
+};
+

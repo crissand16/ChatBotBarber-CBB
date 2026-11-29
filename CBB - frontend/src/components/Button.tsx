@@ -5,6 +5,7 @@ function Button({
   type = 'button',
   variant = 'success',
   disabled = false,
+  title,
   onClick,
 }: ButtonProps) {
   return (
@@ -12,6 +13,7 @@ function Button({
       type={type}
       className={`btn btn-${variant}`}
       disabled={disabled}
+      title={title}
       onClick={onClick}
     >
       {children}

@@ -1,16 +1,24 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { AxiosError } from 'axios';
 
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import Button from '../components/Button';
 
-import { BiPlusCircle } from "react-icons/bi";
+import { BiPlusCircle, BiPencil, BiSolidTrash } from "react-icons/bi";
 
 import type { Servicio } from '../interfaces/ServicioInter';
 import type { ServicioFormState } from '../interfaces/ServicioFormInter';
-import { obtenerServicios, crearServicio, actualizarServicio } from '../services/servicioService';
+import type { MensajeAccion } from '../interfaces/EquipoInter';
+
+import { 
+  obtenerServicios, 
+  crearServicio, 
+  actualizarServicio,
+  eliminarServicio,
+} from '../services/servicioService';
 import { obtenerMensajeError } from '../services/apiError';
 import { useAuth } from '../context/AuthContext';
 
@@ -39,6 +47,10 @@ function Servicios() {
 // null = se está creando un servicio nuevo; un id = se está editando ese servicio.
   const [idEditando, setIdEditando] = useState<number | null>(null);
 
+  // Resultado de la última acción (eliminar) y servicio que se está procesando.
+  const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
+  const [eliminandoId, setEliminandoId] = useState<number | null>(null);
+
   const cargarServicios = async () => {
     setCargando(true);
     try {
@@ -46,7 +58,14 @@ function Servicios() {
       setServicios(datos);
       setError('');
     } catch (err) {
-      setError(obtenerMensajeError(err, 'No se pudieron cargar los servicios.'));
+      // El backend responde 404 cuando no queda ningún servicio (p. ej. tras
+      // eliminar el último): se muestra el estado vacío, no un error.
+      if (err instanceof AxiosError && err.response?.status === 404) {
+        setServicios([]);
+        setError('');
+      } else {
+        setError(obtenerMensajeError(err, 'No se pudieron cargar los servicios.'));
+      }
     } finally {
       setCargando(false);
     }
@@ -55,6 +74,7 @@ function Servicios() {
   useEffect(() => {
     cargarServicios();
   }, []);
+
 
    const abrirFormularioNuevo = () => {
     setIdEditando(null);
@@ -81,6 +101,34 @@ function Servicios() {
     setFormulario(FORMULARIO_VACIO);
     setErrorFormulario('');
     setMostrarFormulario(false);
+  };
+
+  const manejarEliminar = async (servicio: Servicio) => {
+    const confirmado = window.confirm(
+      `¿Eliminar el servicio "${servicio.nombre_servicio}"? Esta acción no se puede deshacer.`
+    );
+    if (!confirmado) return;
+
+    setEliminandoId(servicio.id_servicios);
+    setMensaje(null);
+
+    try {
+      await eliminarServicio(servicio.id_servicios);
+      // Si se estaba editando el servicio que se acaba de borrar, se cierra el formulario.
+      if (idEditando === servicio.id_servicios) cerrarFormulario();
+      setMensaje({
+        tono: 'exito',
+        texto: `El servicio "${servicio.nombre_servicio}" fue eliminado.`,
+      });
+      await cargarServicios();
+    } catch (err) {
+      setMensaje({
+        tono: 'error',
+        texto: obtenerMensajeError(err, 'No se pudo eliminar el servicio.'),
+      });
+    } finally {
+      setEliminandoId(null);
+    }
   };
 
   const manejarCambio = (campo: keyof ServicioFormState, valor: string) => {
@@ -125,9 +173,11 @@ function Servicios() {
       cerrarFormulario();
       await cargarServicios();
     } catch (err) {
+
       setErrorFormulario(obtenerMensajeError(err, 
         editando ? 'No se pudo actualizar el servicio.' : 
         'No se pudo crear el servicio.')
+        
       );
     } finally {
       setGuardando(false);
@@ -212,6 +262,8 @@ function Servicios() {
         </form>
       )}
 
+      {mensaje && <StatusMessage tono={mensaje.tono} titulo={mensaje.texto} />}
+
       {cargando && <StatusMessage tono="cargando" titulo="Cargando servicios..." />}
 
       {!cargando && error && <StatusMessage tono="error" titulo={error} />}
@@ -237,10 +289,24 @@ function Servicios() {
                 <span>{servicio.duracion_minutos_servicio} min</span>
               </div>
 
-              {puedeGestionar && (
-                <div className="servicio-card-acciones">
-                  <Button variant="outline" onClick={() => iniciarEdicion(servicio)}>
-                    Editar
+                {puedeGestionar && (
+                <div className="acciones-fila">
+                  <Button
+                    variant="outline"
+                    onClick={() => iniciarEdicion(servicio)}
+                    disabled={eliminandoId === servicio.id_servicios}
+                    title="Editar"
+                  >
+                    <BiPencil size={20} />
+                  </Button>
+
+                  <Button
+                    variant="danger"
+                    onClick={() => manejarEliminar(servicio)}
+                    disabled={eliminandoId === servicio.id_servicios}
+                    title="Eliminar"
+                  >
+                    <BiSolidTrash size={20} />
                   </Button>
                 </div>
               )}

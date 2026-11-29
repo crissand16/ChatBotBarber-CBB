@@ -975,6 +975,73 @@
   text-align: center;
 }
 
+/* Aviso (la PQR quedó radicada pero el correo no salió) */
+.form-aviso {
+  padding: 10px;
+  border-radius: 7px;
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 14px;
+  text-align: center;
+}
+
+.form-ayuda {
+  font-size: 12px;
+  color: var(--color-gray-text);
+  text-align: right;
+}
+
+/* =========================
+   BUZÓN PQR: selector de tipo
+========================= */
+
+.pqr-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pqr-tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--color-gray-border);
+  border-radius: 10px;
+  background-color: var(--color-white);
+  color: var(--color-black);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.pqr-tipo:hover {
+  border-color: var(--color-royal-blue);
+}
+
+.pqr-tipo strong {
+  font-size: 14px;
+}
+
+.pqr-tipo > span {
+  font-size: 12px;
+  color: var(--color-gray-text);
+}
+
+.pqr-tipo-activo {
+  border-color: var(--color-royal-blue);
+  background-color: rgba(52, 82, 225, 0.08);
+  box-shadow: 0 0 0 3px rgba(52, 82, 225, 0.15);
+}
+
+@media (max-width: 640px) {
+  .pqr-tipos {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* =========================
    PERFIL
 ========================= */
@@ -1102,6 +1169,7 @@
   border-radius: var(--radius-md);
   overflow-x: auto;
   box-shadow: var(--shadow-card);
+  
 }
 
 .tabla-usuarios {
@@ -1229,4 +1297,32 @@
 .panel-form-acciones {
   display: flex;
   gap: 12px;
+
+}
+
+/* =========================
+    EQUIPO
+========================= */
+.acciones-fila {
+  display: flex;
+  flex-direction: row; /* Los alinea horizontalmente (de izquierda a derecha) */
+  align-items: center; /* Los centra verticalmente */
+  gap: 8px; /* Espacio de separación entre cada botón */
+}
+
+/* Cambiar el tamaño y forma de cada botón de ícono */
+.acciones-fila .btn, 
+.acciones-fila button {
+  width: 36px;  /* Ancho deseado del botón */
+  height: 36px; /* Alto deseado del botón */
+  padding: 0;   /* Remueve el relleno para que el ícono quede centrado */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px; /* Bordes ligeramente redondeados (opcional) */
+}
+
+/* Botones de acción (editar / eliminar) dentro de la tarjeta de servicio */
+.servicio-card .acciones-fila {
+  margin-top: 16px;
 }
