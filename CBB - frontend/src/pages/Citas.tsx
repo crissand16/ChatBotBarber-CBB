@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import Layout from '../components/Layout';
@@ -15,9 +15,10 @@ import {
   anularAgenda,
 } from '../services/agendaService';
 import { obtenerMensajeError } from '../services/apiError';
+import { hoyISO } from '../services/fechas';
 import { useAuth } from '../context/AuthContext';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Citas.module.css';
 
 // Antes solo cubría 'pendiente' | 'confirmada' | 'cancelada', pero
 // 'confirmada' nunca existe en la base de datos (los estados reales son
@@ -32,7 +33,7 @@ const ESTADO_A_CLASE: Record<string, string> = {
   cancelada: 'badge-cancelada',
 };
 
-const hoyISO = (): string => new Date().toISOString().slice(0, 10);
+type TabCitas = 'todas' | 'proximas' | 'historial';
 
 function Citas() {
   const navigate = useNavigate();
@@ -45,6 +46,9 @@ function Citas() {
   const [error, setError] = useState<string>('');
   const [fechaFiltro, setFechaFiltro] = useState<string>(hoyISO());
   const [idEnProceso, setIdEnProceso] = useState<number | null>(null);
+  const [tabActual, setTabActual] = useState<TabCitas>('todas');
+
+  useCargaGlobal(cargando || idEnProceso !== null);
 
   const cargarAgendas = async () => {
     if (!usuario) return;
@@ -76,6 +80,25 @@ function Citas() {
     cargarAgendas();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuario, esAdmin, esEspecialista, fechaFiltro]);
+
+  const agendasFiltradas = useMemo(() => {
+    if (esAdmin || tabActual === 'todas') return agendas;
+    if (tabActual === 'proximas') {
+      const hoy = hoyISO();
+      return agendas.filter(
+        (a) =>
+          (a.estado_agenda === 'pendiente' || a.estado_agenda === 'aceptada') &&
+          a.fecha_agenda !== null &&
+          a.fecha_agenda >= hoy
+      );
+    }
+    return agendas.filter(
+      (a) =>
+        a.estado_agenda === 'completada' ||
+        a.estado_agenda === 'cancelada' ||
+        a.estado_agenda === 'rechazada'
+    );
+  }, [agendas, tabActual, esAdmin]);
 
   const manejarCambioEstado = async (idAgenda: number, nuevoEstado: EstadoAgenda) => {
     setIdEnProceso(idAgenda);
@@ -129,9 +152,9 @@ function Citas() {
         }
       />
 
-      {esAdmin && (
-        <div className="reserva-filtro-especialista citas-filtro-fecha">
-          <label htmlFor="fecha-citas">Fecha</label>
+      {esAdmin ? (
+        <div className={styles.filtroFecha}>
+          <label htmlFor="fecha-citas">Filtrar por Fecha:</label>
           <input
             id="fecha-citas"
             type="date"
@@ -139,38 +162,76 @@ function Citas() {
             onChange={(e) => setFechaFiltro(e.target.value)}
           />
         </div>
+      ) : (
+        <div className="tabs-filtro">
+          <button
+            type="button"
+            className={'tab-btn' + (tabActual === 'todas' ? ' activo' : '')}
+            onClick={() => setTabActual('todas')}
+          >
+            Todas ({agendas.length})
+          </button>
+          <button
+            type="button"
+            className={'tab-btn' + (tabActual === 'proximas' ? ' activo' : '')}
+            onClick={() => setTabActual('proximas')}
+          >
+            Próximas
+          </button>
+          <button
+            type="button"
+            className={'tab-btn' + (tabActual === 'historial' ? ' activo' : '')}
+            onClick={() => setTabActual('historial')}
+          >
+            Historial
+          </button>
+        </div>
       )}
 
       {cargando && <StatusMessage tono="cargando" titulo="Cargando citas..." />}
 
       {!cargando && error && <StatusMessage tono="error" titulo={error} />}
 
-      {!cargando && !error && agendas.length === 0 && (
+      {!cargando && !error && agendasFiltradas.length === 0 && (
         <StatusMessage
           tono="vacio"
           titulo="No hay citas para mostrar"
           descripcion={
             esAdmin || esEspecialista
-              ? 'Prueba con otra fecha.'
-              : 'Agenda tu primera cita cuando quieras.'
+              ? 'Prueba con otra fecha o filtro.'
+              : 'Agenda tu primera cita cuando quieras con nuestros profesionales.'
           }
         />
       )}
 
-      {!cargando && !error && agendas.length > 0 && (
-        <div className="citas-lista">
-          {agendas.map((agenda) => {
+      {!cargando && !error && agendasFiltradas.length > 0 && (
+        <div className={styles.citasLista}>
+          {agendasFiltradas.map((agenda) => {
             const enProceso = idEnProceso === agenda.id_agenda;
             const puedeGestionar = esAdmin || esEspecialista;
             const puedeCancelarCliente =
               !puedeGestionar &&
               (agenda.estado_agenda === 'pendiente' || agenda.estado_agenda === 'aceptada');
+            const nombrePrincipal = agenda.servicios[0]?.nombre ?? 'Servicio de barbería';
 
             return (
-              <article key={agenda.id_agenda} className="cita-card">
-                <div className="cita-card-header">
-                  <strong>{agenda.fecha_agenda ?? 'Sin fecha'}</strong>
-                  <span>{agenda.hora_agenda ?? ''}</span>
+              <article key={agenda.id_agenda} className={styles.citaCard}>
+                <div className={styles.citaTop}>
+                  <div className={styles.citaServiceGroup}>
+                    <div className={styles.citaIcon} aria-hidden="true">
+                      ✂️
+                    </div>
+                    <div>
+                      <h3 className={styles.citaTitle}>{nombrePrincipal}</h3>
+                      <p className={styles.citaPerson}>
+                        {esEspecialista ? 'Cliente: ' : 'Especialista: '}
+                        <strong>
+                          {esEspecialista ? agenda.cliente.nombre : agenda.especialista.nombre}
+                        </strong>
+                      </p>
+                    </div>
+                  </div>
+
                   <span
                     className={
                       'badge ' + (ESTADO_A_CLASE[agenda.estado_agenda] ?? 'badge-pendiente')
@@ -180,23 +241,34 @@ function Citas() {
                   </span>
                 </div>
 
-                <p>
-                  {esEspecialista ? 'Con ' : 'Especialista: '}
-                  {esEspecialista ? agenda.cliente.nombre : agenda.especialista.nombre}
-                </p>
+                <div className={styles.citaMetaBar}>
+                  <span className={styles.citaFecha}>
+                    📅 <strong>{agenda.fecha_agenda ?? 'Sin fecha'}</strong>
+                  </span>
+                  <span className={styles.citaHora}>
+                    🕒 <strong>{agenda.hora_agenda ?? 'Sin hora'}</strong>
+                  </span>
+                </div>
 
-                <ul>
-                  {agenda.servicios.map((servicio) => (
-                    <li key={servicio.id_servicio}>
-                      {servicio.nombre} — ${servicio.precio.toLocaleString('es-CO')}
-                    </li>
-                  ))}
-                </ul>
+                {agenda.servicios.length > 1 && (
+                  <ul className={styles.citaServiciosExtra}>
+                    {agenda.servicios.slice(1).map((servicio) => (
+                      <li key={servicio.id_servicio}>
+                        + {servicio.nombre} — ${servicio.precio.toLocaleString('es-CO')}
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-                <div className="cita-card-footer">
-                  <strong>Total: ${agenda.precio_total.toLocaleString('es-CO')}</strong>
+                <div className={styles.citaCardFooter}>
+                  <div className={styles.citaTotal}>
+                    <span className={styles.citaTotalLabel}>Total: </span>
+                    <strong className={styles.citaTotalValor}>
+                      ${agenda.precio_total.toLocaleString('es-CO')}
+                    </strong>
+                  </div>
 
-                  <div className="cita-card-acciones">
+                  <div className={styles.citaCardAcciones}>
                     {puedeCancelarCliente && (
                       <Button
                         variant="danger"

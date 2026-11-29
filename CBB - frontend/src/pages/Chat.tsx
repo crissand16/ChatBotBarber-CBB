@@ -1,7 +1,6 @@
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
-
-import '../App.css';
+import styles from './Chat.module.css';
 
 function Chat() {
   return (
@@ -12,8 +11,8 @@ function Chat() {
         description="Resuelve dudas rápidas sobre servicios, horarios y tus citas."
       />
 
-      <div className="chat-placeholder">
-        <span className="chat-placeholder-icono" aria-hidden="true">
+      <div className={styles.chatPlaceholder}>
+        <span className={styles.chatPlaceholderIcono} aria-hidden="true">
           🤖
         </span>
         <h3>Estamos afinando al asistente</h3>

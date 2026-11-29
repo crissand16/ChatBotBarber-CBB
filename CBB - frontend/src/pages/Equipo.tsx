@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type {FormEvent} from 'react';
+import type { FormEvent } from 'react';
 
-import { BiPencil } from "react-icons/bi";
-import { BiSolidTrash } from "react-icons/bi";
+import { BiPencil, BiSolidTrash } from 'react-icons/bi';
 
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
@@ -12,7 +11,6 @@ import Button from '../components/Button';
 import type { Usuario } from '../interfaces/UsuarioInter';
 import type { FiltroRolUsuario, MensajeAccion } from '../interfaces/EquipoInter';
 import type { PerfilFormState } from '../interfaces/PerfilFormInter';
-
 
 import {
   obtenerUsuarios,
@@ -29,8 +27,8 @@ import {
   aFormularioPerfil,
   aPayloadPerfil,
 } from '../services/perfilForm';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Equipo.module.css';
 
 const FILTROS: { valor: FiltroRolUsuario; etiqueta: string }[] = [
   { valor: 'todos', etiqueta: 'Todos' },
@@ -59,8 +57,9 @@ function Equipo() {
   const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
 
+  useCargaGlobal(cargando || guardando || procesandoId !== null);
 
-    const cargarUsuarios = useCallback(async () => {
+  const cargarUsuarios = useCallback(async () => {
     setCargando(true);
     setError('');
 
@@ -233,8 +232,11 @@ function Equipo() {
         </form>
       )}
 
-      {mensaje && <StatusMessage tono={mensaje.tono} titulo={mensaje.texto} />}
-
+      {mensaje && (
+        <div className={styles.mensajeSpacing}>
+          <StatusMessage tono={mensaje.tono} titulo={mensaje.texto} />
+        </div>
+      )}
 
       <div className="tabs-filtro">
         {FILTROS.map((opcion) => (
@@ -262,8 +264,8 @@ function Equipo() {
       )}
 
       {!cargando && !error && usuarios.length > 0 && (
-        <div className="tabla-wrapper">
-          <table className="tabla-usuarios">
+        <div className={styles.tablaWrapper}>
+          <table className={styles.tablaUsuarios}>
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -271,6 +273,7 @@ function Equipo() {
                 <th>Teléfono</th>
                 <th>Rol</th>
                 <th>Registrado</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -280,7 +283,7 @@ function Equipo() {
                     {usuario.nombres_usuario} {usuario.apellidos_usuario}
                   </td>
                   <td>{usuario.correo_usuario}</td>
-                  <td>{usuario.telefono_usuario ?? '  '}</td>
+                  <td>{usuario.telefono_usuario ?? '—'}</td>
                   <td>
                     <span className={'badge ' + (ROL_A_CLASE[usuario.rol_usuario] ?? '')}>
                       {usuario.rol_usuario}
@@ -289,7 +292,7 @@ function Equipo() {
                   <td>
                     {usuario.fecha_registro_usuario
                       ? new Date(usuario.fecha_registro_usuario).toLocaleDateString('es-CO')
-                      : ' '}
+                      : '—'}
                   </td>
                   <td>
                     {usuario.rol_usuario === 'especialista' ? (
@@ -298,25 +301,22 @@ function Equipo() {
                           variant="outline"
                           onClick={() => iniciarEdicion(usuario)}
                           disabled={procesandoId === usuario.id_usuario}
-                          title="Editar" //Muestra el texto al pasar el cursor
-                         
+                          title="Editar"
                         >
-                          <BiPencil size={20}/>
+                          <BiPencil size={20} />
                         </Button>
-                        
-                          <Button
-                            variant="danger"
-                            onClick={() => manejarDesactivar(usuario)}
-                            disabled={procesandoId === usuario.id_usuario}
-                            title="Desactivar"
-                            
-                          >
-                            <BiSolidTrash size={20}/>
-                          </Button>
-                        
+
+                        <Button
+                          variant="danger"
+                          onClick={() => manejarDesactivar(usuario)}
+                          disabled={procesandoId === usuario.id_usuario}
+                          title="Desactivar"
+                        >
+                          <BiSolidTrash size={20} />
+                        </Button>
                       </div>
                     ) : (
-                      '  '
+                      <span className={styles.sinAcciones}>—</span>
                     )}
                   </td>
                 </tr>

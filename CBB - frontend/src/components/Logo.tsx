@@ -1,4 +1,5 @@
 import logo from '../assets/logo.svg';
+import styles from './Logo.module.css';
 
 interface LogoProps {
   size?: number;
@@ -13,7 +14,7 @@ function Logo({ size = 56, className = '' }: LogoProps) {
     <img
       src={logo}
       alt="Logo ChatBotBarber"
-      className={`logo ${className}`.trim()}
+      className={`${styles.logo} ${className}`.trim()}
       style={{ width: size, height: size }}
     />
   );

@@ -1,8 +1,12 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import type { Servicio } from '../interfaces/ServicioInter';
+import { obtenerServicios } from '../services/servicioService';
 import { useAuth } from '../context/AuthContext';
+import styles from './Inicio.module.css';
 
 const PASOS_BIENVENIDA = [
   {
@@ -31,29 +35,57 @@ function Inicio() {
   const navigate = useNavigate();
   const { usuario } = useAuth();
   const esCliente = usuario?.rol === 'cliente';
+  const [servicioDestacado, setServicioDestacado] = useState<Servicio | null>(null);
+
+  useEffect(() => {
+    let activo = true;
+    // El destacado usa el primer servicio real para no mostrar precios
+    // desactualizados. Si falla la consulta se conserva el valor por defecto.
+    obtenerServicios()
+      .then((servicios) => {
+        if (activo && servicios.length > 0) setServicioDestacado(servicios[0]);
+      })
+      .catch(() => {
+        // Sin backend el objetivo es que la portada siga siendo funcional.
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   return (
     <Layout>
+      <section className={styles.bienvenidaHero}>
+        <Logo size={80} className={styles.heroLogo} />
 
-      <section className="bienvenida-hero">
-        <Logo size={72} />
+        <h2 className={styles.brandHeading}>
+          <span>ChatBot</span>
+          <span className={styles.brandAccent}>Barber</span>
+        </h2>
+        <p className={styles.tagline}>Tu estilo, nuestra pasión</p>
 
         <h1>
-          Bienvenido{usuario ? `, ${usuario.nombres}` : ''} a ChatBotBarber
+          ¡Bienvenido{usuario ? `, ${usuario.nombres}` : ''}!
         </h1>
 
-        <p>
-          Sistema de gestión y atención para barberías. Esta es una
-          pequeña guía de lo que puedes hacer aquí.
+        <p className={styles.heroDesc}>
+          Agenda tu cita y mantén tu estilo siempre en tendencia con nuestros especialistas.
         </p>
 
-        <div className="bienvenida-acciones">
+        <div className={styles.bienvenidaAcciones}>
           {esCliente && (
-            <Button variant="success" onClick={() => navigate('/citas/nueva')}>
-              Agendar cita
+            <Button
+              variant="success"
+              onClick={() => navigate('/citas/nueva')}
+              className={styles.heroPrimaryCta}
+            >
+              📅 Agendar Cita ➔
             </Button>
           )}
-          <Button variant={esCliente ? 'outline' : 'success'} onClick={() => navigate('/citas')}>
+          <Button
+            variant={esCliente ? 'outline' : 'success'}
+            onClick={() => navigate('/citas')}
+          >
             Ver citas
           </Button>
           <Button variant="outline" onClick={() => navigate('/servicios')}>
@@ -62,16 +94,53 @@ function Inicio() {
         </div>
       </section>
 
-      <section className="bienvenida-pasos">
+      <section className={styles.destacadosSection}>
+        <div className={styles.destacadosHeader}>
+          <h3>Servicios destacados</h3>
+          <Link to="/servicios" className={styles.verTodosLink}>
+            Ver todos ➔
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/servicios')}
+          className={styles.destacadoCard}
+        >
+          <div className={styles.destacadoLeft}>
+            <div className={styles.destacadoIcon} aria-hidden="true">
+              ✂️
+            </div>
+            <div>
+              <h4 className={styles.destacadoTitle}>
+                {servicioDestacado?.nombre_servicio ?? 'Corte Clásico'}
+              </h4>
+              <div className={styles.destacadoMeta}>
+                <span className={styles.destacadoPrice}>
+                  ${(servicioDestacado?.precio_servicio ?? 25000).toLocaleString('es-CO')}
+                </span>
+                <span className={styles.destacadoDuration}>
+                  ⏱️ {servicioDestacado?.duracion_minutos_servicio ?? 30} min
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.destacadoArrow} aria-hidden="true">
+            ➔
+          </div>
+        </button>
+      </section>
+
+      <section className={styles.bienvenidaPasos}>
         {PASOS_BIENVENIDA.map((paso) => (
-          <article key={paso.titulo} className="paso-card">
-            <span className="paso-emoji">{paso.emoji}</span>
+          <article key={paso.titulo} className={styles.pasoCard}>
+            <span className={styles.pasoEmoji}>{paso.emoji}</span>
             <h3>{paso.titulo}</h3>
             <p>{paso.texto}</p>
           </article>
         ))}
       </section>
-
     </Layout>
   );
 }

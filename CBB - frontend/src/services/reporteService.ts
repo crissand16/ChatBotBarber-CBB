@@ -54,7 +54,8 @@ export const descargarReporte = async (
     document.body.appendChild(enlace);
     enlace.click();
     enlace.remove();
-    URL.revokeObjectURL(url);
+    // Revocar en el mismo tick puede cancelar la descarga en algunos navegadores.
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   } catch (error) {
     await leerErrorDelBlob(error);
     throw error;

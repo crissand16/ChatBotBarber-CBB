@@ -5,15 +5,15 @@ import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import Button from '../components/Button';
 
-import { BiDownload } from "react-icons/bi";
+import { BiDownload } from 'react-icons/bi';
 
 import type { Usuario } from '../interfaces/UsuarioInter';
 import { obtenerEspecialistas } from '../services/usuarioService';
 import { descargarReporte } from '../services/reporteService';
 import type { FormatoReporte, TipoReporte } from '../services/reporteService';
 import { obtenerMensajeError } from '../services/apiError';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Reportes.module.css';
 
 const TIPOS: { valor: TipoReporte; etiqueta: string }[] = [
   { valor: 'agendas', etiqueta: 'Citas' },
@@ -50,10 +50,11 @@ function Reportes() {
   const [error, setError] = useState<string>('');
   const [exito, setExito] = useState<string>('');
 
+  useCargaGlobal(descargando !== null);
+
   useEffect(() => {
     const cargarEspecialistas = async () => {
       try {
-        
         setEspecialistas(await obtenerEspecialistas());
       } catch (err) {
         setError(obtenerMensajeError(err, 'No se pudo cargar la lista de especialistas.'));
@@ -121,7 +122,7 @@ function Reportes() {
         ))}
       </div>
 
-      <div className="panel-form">
+      <div className={`panel-form ${styles.reportesForm}`}>
         <h3 className="panel-form-titulo">
           {tipo === 'agendas' ? 'Reporte de citas' : 'Reporte de facturación'}
         </h3>
@@ -175,7 +176,6 @@ function Reportes() {
                 {especialistas.map((especialista) => (
                   <option key={especialista.id_usuario} value={especialista.id_usuario}>
                     {especialista.nombres_usuario} {especialista.apellidos_usuario}
-                   
                   </option>
                 ))}
               </select>
@@ -184,31 +184,33 @@ function Reportes() {
         </div>
 
         {error && <p className="form-error">{error}</p>}
-        {exito && <StatusMessage tono="exito" titulo={exito} />}
+        {exito && (
+          <div className={styles.statusSpacing}>
+            <StatusMessage tono="exito" titulo={exito} />
+          </div>
+        )}
 
-        <div className="panel-form-acciones">
+        <div className={styles.downloadActions}>
           <Button
             variant="success"
             onClick={() => manejarDescarga('excel')}
             disabled={descargando !== null}
-            style={{ padding: '6px', width: '12px', height: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            className={styles.downloadBtn}
           >
-            <BiDownload size={20} style={{ marginRight: '5px', verticalAlign: 'middle' }} />
-            {descargando === 'excel' ? 'Generando...' : ' Excel'}
+            <BiDownload size={20} className={styles.downloadIcon} />
+            {descargando === 'excel' ? 'Generando...' : 'Excel'}
           </Button>
-          
 
           <Button
             variant="outline"
             onClick={() => manejarDescarga('pdf')}
             disabled={descargando !== null}
-             style={{ padding: '6px', width: '12px', height: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            className={styles.downloadBtn}
           >
-            <BiDownload size={20} style={{ marginRight: '5px', verticalAlign: 'middle' }} />
-            {descargando === 'pdf' ? 'Generando...' : ' PDF '}
-
+            <BiDownload size={20} className={styles.downloadIcon} />
+            {descargando === 'pdf' ? 'Generando...' : 'PDF'}
           </Button>
-     </div>
+        </div>
       </div>
     </Layout>
   );

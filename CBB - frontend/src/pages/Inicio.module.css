@@ -1,0 +1,232 @@
+.bienvenidaHero {
+  text-align: center;
+  background: radial-gradient(
+    circle at 50% 25%,
+    rgba(37, 99, 235, 0.16) 0%,
+    rgba(17, 22, 34, 0.98) 75%
+  );
+  border: 1px solid var(--border-card);
+  border-radius: 24px;
+  padding: 50px 24px 44px;
+  margin-bottom: 34px;
+  box-shadow:
+    0 16px 40px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.heroLogo {
+  display: block;
+  margin: 0 auto 14px;
+}
+
+.brandHeading {
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 8px;
+  letter-spacing: -0.02em;
+}
+
+.brandAccent {
+  color: var(--color-royal-blue-light);
+}
+
+.tagline {
+  color: var(--color-royal-blue-light);
+  font-weight: 600;
+  font-size: 13px;
+  margin: 4px 0 16px;
+}
+
+.bienvenidaHero h1 {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  letter-spacing: -0.025em;
+}
+
+.heroDesc {
+  color: var(--text-secondary);
+  max-width: 540px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.bienvenidaAcciones {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.heroPrimaryCta {
+  padding: 14px 30px;
+  font-size: 15px;
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.45);
+}
+
+.destacadosSection {
+  margin-bottom: 32px;
+}
+
+.destacadosHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.destacadosHeader h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.verTodosLink {
+  color: var(--color-royal-blue-light);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--transition-fast);
+}
+
+.verTodosLink:hover {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+.destacadoCard {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition-smooth);
+  box-shadow: var(--shadow-card);
+}
+
+.destacadoCard:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.destacadoLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.destacadoIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2) 0%, rgba(37, 99, 235, 0.05) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.destacadoTitle {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.destacadoMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.destacadoPrice {
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.destacadoDuration {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.destacadoArrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.bienvenidaPasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.pasoCard {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+  transition: var(--transition-smooth);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.pasoCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.pasoEmoji {
+  font-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background-color: var(--color-royal-blue-subtle);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.pasoCard h3 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pasoCard p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}

@@ -1,0 +1,6 @@
+.logo {
+  display: inline-block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px rgba(37, 99, 235, 0.35));
+  transition: transform 0.3s ease;
+}

@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 // 'success' (verde) = acciones normales/positivas.
+// 'primary' (azul rey) = acción principal de autenticación o énfasis de marca.
 // 'danger'  (rojo)  = acciones peligrosas (cancelar, eliminar, etc.).
-// 'outline' = acción secundaria neutra (azul rey).
-export type ButtonVariant = 'success' | 'danger' | 'outline';
+// 'outline' = acción secundaria neutra.
+export type ButtonVariant = 'success' | 'primary' | 'danger' | 'outline';
 
 export interface ButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick'> {

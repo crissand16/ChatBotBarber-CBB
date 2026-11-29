@@ -6,7 +6,10 @@ export const validarCorreo = (correo: string): boolean => {
 };
 
 export const validarPassword = (password: string): boolean => {
-  return password.length >= 6;
+  // Debe coincidir con app/schema/usuario_schema.py (mínimo 8, máximo 72 bytes).
+  return (
+    password.length >= 8 && new TextEncoder().encode(password).length <= 72
+  );
 };
 
 export const validarTelefono = (telefono: string): boolean => {

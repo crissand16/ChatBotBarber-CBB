@@ -16,19 +16,12 @@ import { obtenerServicioDisponibilidad } from '../services/servicioDisponibilida
 import { obtenerDisponibilidadRango } from '../services/disponibilidadService';
 import { crearAgenda } from '../services/agendaService';
 import { obtenerMensajeError } from '../services/apiError';
+import { formatoFecha } from '../services/fechas';
 import { useAuth } from '../context/AuthContext';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './NuevaCita.module.css';
 
 const DIAS_VENTANA = 365;
-
-const formatoFecha = (fecha: Date): string => {
-  const anio = fecha.getFullYear();
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const dia = String(fecha.getDate()).padStart(2, '0');
-
-  return `${anio}-${mes}-${dia}`;
-};
 
 const formatearFechaLarga = (fecha: string): string => {
   const [anio, mes, dia] = fecha.split('-').map(Number);
@@ -60,6 +53,8 @@ function NuevaCita() {
 
   const [error, setError] = useState<string>('');
   const [exito, setExito] = useState<string>('');
+
+  useCargaGlobal(cargandoServicios || cargandoFranjas || confirmando);
 
   // -------------------------------------------------------
   // PASO 1: cargar servicios y especialistas disponibles
@@ -185,6 +180,7 @@ function NuevaCita() {
       setTimeout(() => navigate('/citas'), 1400);
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo crear la cita. Intenta nuevamente.'));
+    } finally {
       setConfirmando(false);
     }
   };
@@ -194,16 +190,16 @@ function NuevaCita() {
       <PageHeader
         eyebrow="Reserva en 3 pasos"
         title="Agendar nueva cita"
-        description="Elige tu servicio, luego el horario que más te convenga y confirma."
+        description="Elige tu servicio, luego el horario que más te convenga y confirma tu reserva."
       />
 
-      <ol className="reserva-pasos">
-        <li className={paso >= 1 ? 'activo' : ''}>1. Servicio</li>
-        <li className={paso >= 2 ? 'activo' : ''}>2. Horario</li>
-        <li className={paso >= 3 ? 'activo' : ''}>3. Confirmar</li>
+      <ol className={styles.reservaPasos}>
+        <li className={paso >= 1 ? styles.pasoActivo : ''}>1. Servicio</li>
+        <li className={paso >= 2 ? styles.pasoActivo : ''}>2. Especialista y Horario</li>
+        <li className={paso >= 3 ? styles.pasoActivo : ''}>3. Confirmar Cita</li>
       </ol>
 
-      {error && <p className="form-error reserva-error">{error}</p>}
+      {error && <p className={`form-error ${styles.reservaError}`}>{error}</p>}
 
       {/* PASO 1 */}
       {paso === 1 && (
@@ -227,18 +223,24 @@ function NuevaCita() {
                   type="button"
                   key={servicio.id_servicios}
                   className={
-                    'servicio-card servicio-card-elegible' +
+                    `servicio-card ${styles.servicioCardElegible}` +
                     (servicioElegido?.id_servicios === servicio.id_servicios
-                      ? ' seleccionado'
+                      ? ` ${styles.servicioSeleccionado}`
                       : '')
                   }
                   onClick={() => elegirServicio(servicio)}
                 >
-                  <h3>{servicio.nombre_servicio}</h3>
+                  <div className={styles.serviceCardHeader}>
+                    <div className={styles.serviceCardIcon} aria-hidden="true">
+                      ✂️
+                    </div>
+                    <h3 className={styles.serviceCardTitle}>{servicio.nombre_servicio}</h3>
+                  </div>
+
                   {servicio.descripcion_servicio && <p>{servicio.descripcion_servicio}</p>}
                   <div className="servicio-meta">
                     <span>${servicio.precio_servicio.toLocaleString('es-CO')}</span>
-                    <span>{servicio.duracion_minutos_servicio} min</span>
+                    <span>⏱️ {servicio.duracion_minutos_servicio} min</span>
                   </div>
                 </button>
               ))}
@@ -249,18 +251,23 @@ function NuevaCita() {
 
       {/* PASO 2 */}
       {paso === 2 && servicioElegido && (
-        <section className="reserva-horarios">
-          <div className="reserva-resumen-chip">
-            <span>Servicio elegido:</span>
+        <section>
+          <div className={styles.reservaResumenChip}>
+            <span className={styles.chipLabel}>
+              ✂️ <span>Servicio:</span>
+            </span>
             <strong>{servicioElegido.nombre_servicio}</strong>
-            <button type="button" className="link-cambiar" onClick={() => setPaso(1)}>
-              Cambiar
+            <span className={styles.chipPrice}>
+              (${servicioElegido.precio_servicio.toLocaleString('es-CO')})
+            </span>
+            <button type="button" className={styles.linkCambiar} onClick={() => setPaso(1)}>
+              Cambiar servicio ➔
             </button>
           </div>
 
           {especialistas.length > 0 && (
-            <div className="reserva-filtro-especialista">
-              <label htmlFor="especialista">Especialista</label>
+            <div className={styles.reservaFiltroEspecialista}>
+              <label htmlFor="especialista">Filtrar por Especialista:</label>
               <select
                 id="especialista"
                 value={especialistaFiltro}
@@ -284,25 +291,25 @@ function NuevaCita() {
             <StatusMessage
               tono="vacio"
               titulo="No hay horarios disponibles"
-              descripcion="Prueba con otro especialista o vuelve a intentarlo más tarde."
+              descripcion="Prueba seleccionando otro especialista o vuelve a intentarlo más tarde."
             />
           )}
 
           {!cargandoFranjas &&
             franjasPorFecha.map(([fecha, lista]) => (
-              <div className="reserva-dia" key={fecha}>
-                <h4>{formatearFechaLarga(fecha)}</h4>
-                <div className="reserva-slots">
+              <div className={styles.reservaDia} key={fecha}>
+                <h4>📅 {formatearFechaLarga(fecha)}</h4>
+                <div className={styles.reservaSlots}>
                   {lista.map((franja) => (
                     <button
                       type="button"
                       key={franja.id_disponibilidad}
-                      className="reserva-slot"
+                      className={styles.reservaSlot}
                       onClick={() => irAConfirmar(franja)}
                     >
-                      <strong>{franja.hora_inicio_disponibilidad.slice(0, 5)}</strong>
+                      <strong>🕒 {franja.hora_inicio_disponibilidad.slice(0, 5)}</strong>
                       <span>
-                        {franja.nombres_usuario} {franja.apellidos_usuario}
+                        👤 {franja.nombres_usuario} {franja.apellidos_usuario}
                       </span>
                     </button>
                   ))}
@@ -314,49 +321,96 @@ function NuevaCita() {
 
       {/* PASO 3 */}
       {paso === 3 && servicioElegido && franjaElegida && (
-        <section className="reserva-confirmar">
+        <section>
           {exito ? (
-            <StatusMessage tono="exito" titulo={exito} />
-          ) : (
-            <>
-              <div className="reserva-confirmar-card">
-                <h3>Revisa los datos de tu cita</h3>
+            <div className={styles.successCard}>
+              <div className={styles.successIcon} aria-hidden="true">
+                ✓
+              </div>
+              <h2 className={styles.successTitle}>¡Cita agendada!</h2>
+              <p className={styles.successSubtitle}>
+                Tu cita ha sido registrada correctamente en el sistema.
+              </p>
 
-                <dl>
-                  <div>
-                    <dt>Servicio</dt>
-                    <dd>{servicioElegido.nombre_servicio}</dd>
-                  </div>
-                  <div>
-                    <dt>Precio</dt>
-                    <dd>${servicioElegido.precio_servicio.toLocaleString('es-CO')}</dd>
-                  </div>
-                  <div>
-                    <dt>Especialista</dt>
-                    <dd>
-                      {franjaElegida.nombres_usuario} {franjaElegida.apellidos_usuario}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Fecha</dt>
-                    <dd>{formatearFechaLarga(franjaElegida.fecha_disponibilidad)}</dd>
-                  </div>
-                  <div>
-                    <dt>Hora</dt>
-                    <dd>{franjaElegida.hora_inicio_disponibilidad.slice(0, 5)}</dd>
-                  </div>
-                </dl>
-
-                <div className="reserva-confirmar-acciones">
-                  <Button variant="outline" onClick={() => setPaso(2)} disabled={confirmando}>
-                    Volver
-                  </Button>
-                  <Button variant="success" onClick={confirmarReserva} disabled={confirmando}>
-                    {confirmando ? 'Confirmando...' : 'Confirmar cita'}
-                  </Button>
+              <div className={styles.successSummary}>
+                <div className={styles.successSummaryRow}>
+                  <span>✂️</span>
+                  <span>
+                    <strong>Servicio:</strong> {servicioElegido.nombre_servicio}
+                  </span>
+                </div>
+                <div className={styles.successSummaryRow}>
+                  <span>👤</span>
+                  <span>
+                    <strong>Especialista:</strong> {franjaElegida.nombres_usuario}{' '}
+                    {franjaElegida.apellidos_usuario}
+                  </span>
+                </div>
+                <div className={styles.successSummaryRow}>
+                  <span>📅</span>
+                  <span>
+                    <strong>Fecha:</strong> {formatearFechaLarga(franjaElegida.fecha_disponibilidad)}
+                  </span>
+                </div>
+                <div className={styles.successSummaryRow}>
+                  <span>🕒</span>
+                  <span>
+                    <strong>Hora:</strong> {franjaElegida.hora_inicio_disponibilidad.slice(0, 5)}
+                  </span>
                 </div>
               </div>
-            </>
+
+              <Button
+                variant="outline"
+                onClick={() => navigate('/citas')}
+                className={styles.successBtn}
+              >
+                Ver Mis Citas ➔
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.reservaConfirmarCard}>
+              <h3>Confirmación de cita</h3>
+
+              <div className={styles.confirmServiceHeader}>
+                <div className={styles.confirmServiceIcon} aria-hidden="true">
+                  ✂️
+                </div>
+                <div>
+                  <h4 className={styles.confirmServiceTitle}>{servicioElegido.nombre_servicio}</h4>
+                  <span className={styles.confirmServiceMeta}>
+                    ${servicioElegido.precio_servicio.toLocaleString('es-CO')} ·{' '}
+                    {servicioElegido.duracion_minutos_servicio} min
+                  </span>
+                </div>
+              </div>
+
+              <dl>
+                <div>
+                  <dt>👤 Especialista</dt>
+                  <dd>
+                    {franjaElegida.nombres_usuario} {franjaElegida.apellidos_usuario}
+                  </dd>
+                </div>
+                <div>
+                  <dt>📅 Fecha</dt>
+                  <dd>{formatearFechaLarga(franjaElegida.fecha_disponibilidad)}</dd>
+                </div>
+                <div>
+                  <dt>🕒 Hora</dt>
+                  <dd>{franjaElegida.hora_inicio_disponibilidad.slice(0, 5)}</dd>
+                </div>
+              </dl>
+
+              <div className={styles.reservaConfirmarAcciones}>
+                <Button variant="outline" onClick={() => setPaso(2)} disabled={confirmando}>
+                  Volver
+                </Button>
+                <Button variant="success" onClick={confirmarReserva} disabled={confirmando}>
+                  {confirmando ? 'Confirmando...' : 'Confirmar cita'}
+                </Button>
+              </div>
+            </div>
           )}
         </section>
       )}

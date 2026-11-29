@@ -1,0 +1,49 @@
+.mensajeSpacing {
+  margin-bottom: 20px;
+}
+
+.tablaWrapper {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.tablaUsuarios {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.tablaUsuarios th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  padding: 15px 20px;
+  background-color: #151b29;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.tablaUsuarios td {
+  padding: 15px 20px;
+  font-size: 14px;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.tablaUsuarios tr:last-child td {
+  border-bottom: none;
+}
+
+.tablaUsuarios tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.sinAcciones {
+  color: var(--text-muted);
+}

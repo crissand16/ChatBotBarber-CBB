@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AxiosError } from 'axios';
 
 import Layout from '../components/Layout';
@@ -7,21 +8,21 @@ import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import Button from '../components/Button';
 
-import { BiPlusCircle, BiPencil, BiSolidTrash } from "react-icons/bi";
+import { BiPlusCircle, BiPencil, BiSolidTrash } from 'react-icons/bi';
 
 import type { Servicio } from '../interfaces/ServicioInter';
 import type { ServicioFormState } from '../interfaces/ServicioFormInter';
 import type { MensajeAccion } from '../interfaces/EquipoInter';
-import { 
-  obtenerServicios, 
-  crearServicio, 
+import {
+  obtenerServicios,
+  crearServicio,
   actualizarServicio,
   eliminarServicio,
 } from '../services/servicioService';
 import { obtenerMensajeError } from '../services/apiError';
 import { useAuth } from '../context/AuthContext';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Servicios.module.css';
 
 const FORMULARIO_VACIO: ServicioFormState = {
   nombre_servicio: '',
@@ -31,10 +32,13 @@ const FORMULARIO_VACIO: ServicioFormState = {
 };
 
 function Servicios() {
+  const navigate = useNavigate();
   const { usuario } = useAuth();
   const puedeGestionar = usuario?.rol === 'admin';
+  const esCliente = usuario?.rol === 'cliente';
 
   const [servicios, setServicios] = useState<Servicio[]>([]);
+  const [busqueda, setBusqueda] = useState<string>('');
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
 
@@ -43,12 +47,14 @@ function Servicios() {
   const [errorFormulario, setErrorFormulario] = useState<string>('');
   const [guardando, setGuardando] = useState<boolean>(false);
 
-// null = se está creando un servicio nuevo; un id = se está editando ese servicio.
+  // null = se está creando un servicio nuevo; un id = se está editando ese servicio.
   const [idEditando, setIdEditando] = useState<number | null>(null);
 
   // Resultado de la última acción (eliminar) y servicio que se está procesando.
   const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
   const [eliminandoId, setEliminandoId] = useState<number | null>(null);
+
+  useCargaGlobal(cargando || guardando || eliminandoId !== null);
 
   const cargarServicios = async () => {
     setCargando(true);
@@ -74,8 +80,7 @@ function Servicios() {
     cargarServicios();
   }, []);
 
-
-   const abrirFormularioNuevo = () => {
+  const abrirFormularioNuevo = () => {
     setIdEditando(null);
     setFormulario(FORMULARIO_VACIO);
     setErrorFormulario('');
@@ -161,7 +166,6 @@ function Servicios() {
     };
     const editando = idEditando !== null;
 
-
     setGuardando(true);
     try {
       if (editando) {
@@ -172,38 +176,78 @@ function Servicios() {
       cerrarFormulario();
       await cargarServicios();
     } catch (err) {
-
-      setErrorFormulario(obtenerMensajeError(err, 
-        editando ? 'No se pudo actualizar el servicio.' : 
-        'No se pudo crear el servicio.')
+      setErrorFormulario(
+        obtenerMensajeError(
+          err,
+          editando ? 'No se pudo actualizar el servicio.' : 'No se pudo crear el servicio.'
+        )
       );
-
     } finally {
       setGuardando(false);
     }
   };
 
+  const serviciosFiltrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return servicios;
+    return servicios.filter(
+      (s) =>
+        s.nombre_servicio.toLowerCase().includes(q) ||
+        (s.descripcion_servicio ?? '').toLowerCase().includes(q)
+    );
+  }, [servicios, busqueda]);
+
   return (
     <Layout>
       <PageHeader
-        eyebrow="Catálogo"
-        title="Servicios"
-        description="Cortes, tratamientos y experiencias disponibles para agendar."
+        eyebrow="Catálogo Exclusivo"
+        title="Nuestros Servicios"
+        description="Cortes clásicos, perfilados de barba, tratamientos y experiencias de barbería profesional."
         actions={
           puedeGestionar && (
-            <Button variant="outline" onClick={() => setMostrarFormulario((v) => !v)}>
-             <BiPlusCircle size={20} style={{ marginRight: '5px', verticalAlign: 'middle' }} />
+            <Button
+              variant="outline"
+              onClick={() => (mostrarFormulario ? cerrarFormulario() : abrirFormularioNuevo())}
+            >
+              <BiPlusCircle size={20} className={styles.headerBtnIcon} />
               {mostrarFormulario ? 'Cancelar' : 'Agregar servicio'}
             </Button>
           )
         }
       />
 
+      <div className={styles.searchBox}>
+        <span className={styles.searchIcon} aria-hidden="true">
+          🔍
+        </span>
+        <input
+          type="text"
+          className={styles.searchInput}
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar servicios (ej. Corte Clásico, Barba...)"
+        />
+        {busqueda && (
+          <button
+            type="button"
+            className={styles.searchClearBtn}
+            onClick={() => setBusqueda('')}
+            aria-label="Limpiar búsqueda"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
       {mostrarFormulario && puedeGestionar && (
         <form className="panel-form" onSubmit={manejarEnvio}>
+          <h3 className="panel-form-titulo">
+            {idEditando !== null ? 'Editar servicio' : 'Nuevo servicio'}
+          </h3>
+
           <div className="panel-form-grid">
             <div className="form-group">
-              <label htmlFor="nombre_servicio">Nombre</label>
+              <label htmlFor="nombre_servicio">Nombre del servicio</label>
               <input
                 id="nombre_servicio"
                 value={formulario.nombre_servicio}
@@ -220,44 +264,47 @@ function Servicios() {
                 min="0"
                 value={formulario.precio_servicio}
                 onChange={(e) => manejarCambio('precio_servicio', e.target.value)}
-                placeholder="35000"
+                placeholder="25000"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="duracion_minutos_servicio">Duración (min)</label>
+              <label htmlFor="duracion_minutos_servicio">Duración (minutos)</label>
               <input
                 id="duracion_minutos_servicio"
                 type="number"
                 min="0"
                 value={formulario.duracion_minutos_servicio}
-                onChange={(e) =>
-                  manejarCambio('duracion_minutos_servicio', e.target.value)
-                }
+                onChange={(e) => manejarCambio('duracion_minutos_servicio', e.target.value)}
                 placeholder="30"
               />
             </div>
 
             <div className="form-group panel-form-full">
-              <label htmlFor="descripcion_servicio">Descripción</label>
+              <label htmlFor="descripcion_servicio">Descripción detallada</label>
               <input
                 id="descripcion_servicio"
                 value={formulario.descripcion_servicio}
                 onChange={(e) => manejarCambio('descripcion_servicio', e.target.value)}
-                placeholder="Breve descripción del servicio"
+                placeholder="Estilo clásico y profesional con acabado en navaja..."
               />
             </div>
           </div>
 
           {errorFormulario && <p className="form-error">{errorFormulario}</p>}
 
-          <Button type="submit" variant="success" disabled={guardando}>
-            {guardando 
-              ? 'Guardando...' 
-              : idEditando !== null 
-              ? 'Guardar cambios' 
-              : 'Guardar servicio'}
-          </Button>
+          <div className="panel-form-acciones">
+            <Button type="submit" variant="success" disabled={guardando}>
+              {guardando
+                ? 'Guardando...'
+                : idEditando !== null
+                  ? 'Guardar cambios'
+                  : 'Guardar servicio'}
+            </Button>
+            <Button type="button" variant="outline" onClick={cerrarFormulario}>
+              Cancelar
+            </Button>
+          </div>
         </form>
       )}
 
@@ -267,48 +314,78 @@ function Servicios() {
 
       {!cargando && error && <StatusMessage tono="error" titulo={error} />}
 
-      {!cargando && !error && servicios.length === 0 && (
+      {!cargando && !error && serviciosFiltrados.length === 0 && (
         <StatusMessage
           tono="vacio"
-          titulo="Aún no hay servicios"
-          descripcion="Los servicios que se publiquen aparecerán en esta sección."
+          titulo="No se encontraron servicios"
+          descripcion={
+            busqueda
+              ? 'Prueba con otra palabra clave en el buscador.'
+              : 'Aún no hay servicios publicados en el catálogo.'
+          }
         />
       )}
 
-      {!cargando && !error && servicios.length > 0 && (
+      {!cargando && !error && serviciosFiltrados.length > 0 && (
         <div className="servicios-grid">
-          {servicios.map((servicio) => (
+          {serviciosFiltrados.map((servicio) => (
             <article key={servicio.id_servicios} className="servicio-card">
-              <h3>{servicio.nombre_servicio}</h3>
+              <div>
+                <div className={styles.cardHeader}>
+                  <div className={styles.cardIcon} aria-hidden="true">
+                    ✂️
+                  </div>
+                  <div>
+                    <h3 className={styles.cardTitle}>{servicio.nombre_servicio}</h3>
+                    <span className={styles.cardCategory}>Barbería &amp; Estilo</span>
+                  </div>
+                </div>
 
-              {servicio.descripcion_servicio && <p>{servicio.descripcion_servicio}</p>}
-
-              <div className="servicio-meta">
-                <span>${servicio.precio_servicio.toLocaleString('es-CO')}</span>
-                <span>{servicio.duracion_minutos_servicio} min</span>
+                {servicio.descripcion_servicio && <p>{servicio.descripcion_servicio}</p>}
               </div>
 
-                {puedeGestionar && (
-                <div className="acciones-fila">
-                  <Button
-                    variant="outline"
-                    onClick={() => iniciarEdicion(servicio)}
-                    disabled={eliminandoId === servicio.id_servicios}
-                    title="Editar"
-                  >
-                    <BiPencil size={20} />
-                  </Button>
-
-                  <Button
-                    variant="danger"
-                    onClick={() => manejarEliminar(servicio)}
-                    disabled={eliminandoId === servicio.id_servicios}
-                    title="Eliminar"
-                  >
-                    <BiSolidTrash size={20} />
-                  </Button>
+              <div>
+                <div className="servicio-meta">
+                  <span>${servicio.precio_servicio.toLocaleString('es-CO')}</span>
+                  <span>⏱️ {servicio.duracion_minutos_servicio} min</span>
                 </div>
-              )}
+
+                {(esCliente || puedeGestionar) && (
+                  <div className={styles.cardActions}>
+                    {esCliente && (
+                      <Button
+                        variant="success"
+                        onClick={() => navigate('/citas/nueva')}
+                        className={styles.agendarBtn}
+                      >
+                        Agendar ➔
+                      </Button>
+                    )}
+
+                    {puedeGestionar && (
+                      <div className="acciones-fila">
+                        <Button
+                          variant="outline"
+                          onClick={() => iniciarEdicion(servicio)}
+                          disabled={eliminandoId === servicio.id_servicios}
+                          title="Editar"
+                        >
+                          <BiPencil size={20} />
+                        </Button>
+
+                        <Button
+                          variant="danger"
+                          onClick={() => manejarEliminar(servicio)}
+                          disabled={eliminandoId === servicio.id_servicios}
+                          title="Eliminar"
+                        >
+                          <BiSolidTrash size={20} />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </article>
           ))}
         </div>

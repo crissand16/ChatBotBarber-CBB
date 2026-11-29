@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import Login from '../pages/Login';
 import Registro from '../pages/Registro';
+import VerificarCodigo from '../pages/VerificarCodigo';
 import Inicio from '../pages/Inicio';
 
 import Chat from '../pages/Chat';
@@ -25,6 +26,7 @@ function AppRoutes() {
 
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/verificar-codigo" element={<VerificarCodigo />} />
 
         <Route
           path="/inicio"
@@ -74,7 +76,7 @@ function AppRoutes() {
         <Route
           path="/usuarios"
           element={
-            <RutaProtegida>
+            <RutaProtegida roles={['admin']}>
               <Equipo />
             </RutaProtegida>
           }
@@ -106,6 +108,8 @@ function AppRoutes() {
             </RutaProtegida>
           }
         />
+
+        <Route path="*" element={<Navigate to="/inicio" replace />} />
 
       </Routes>
     </BrowserRouter>

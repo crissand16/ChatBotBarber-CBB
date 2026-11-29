@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, NavLink } from 'react-router-dom';
 
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import type { LayoutProps } from '../interfaces/LayoutInter';
+import styles from './Layout.module.css';
 
 function Layout({ children }: LayoutProps) {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -16,9 +17,11 @@ function Layout({ children }: LayoutProps) {
     setMenuAbierto(false);
   }, [pathname]);
 
-  return (
-    <div className="app-layout">
+  const claseNavInferior = ({ isActive }: { isActive: boolean }) =>
+    `${styles.bottomNavItem}${isActive ? ` ${styles.bottomNavItemActive}` : ''}`;
 
+  return (
+    <div className={styles.appLayout}>
       <Navbar
         menuAbierto={menuAbierto}
         alAlternarMenu={() => setMenuAbierto((abierto) => !abierto)}
@@ -26,10 +29,28 @@ function Layout({ children }: LayoutProps) {
 
       <Sidebar abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
 
-      <main className="main-content">
+      <main className={styles.mainContent}>
         {children}
       </main>
 
+      <nav className={styles.bottomNavMobile} aria-label="Navegación móvil inferior">
+        <NavLink to="/inicio" className={claseNavInferior}>
+          <span className={styles.bottomNavIcon}>🏠</span>
+          <span>Inicio</span>
+        </NavLink>
+        <NavLink to="/citas" className={claseNavInferior}>
+          <span className={styles.bottomNavIcon}>📅</span>
+          <span>Mis Citas</span>
+        </NavLink>
+        <NavLink to="/servicios" className={claseNavInferior}>
+          <span className={styles.bottomNavIcon}>✂️</span>
+          <span>Servicios</span>
+        </NavLink>
+        <NavLink to="/perfil" className={claseNavInferior}>
+          <span className={styles.bottomNavIcon}>👤</span>
+          <span>Perfil</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }

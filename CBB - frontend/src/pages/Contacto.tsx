@@ -15,8 +15,8 @@ import { enviarPqr } from '../services/pqrService';
 import { obtenerMensajeError } from '../services/apiError';
 import { validarPqr } from '../services/validaciones';
 import { useAuth } from '../context/AuthContext';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Contacto.module.css';
 
 // Las PQR llegan a este correo y se responden desde ahí (ver backend:
 // PQR_DESTINATARIO en el .env).
@@ -87,6 +87,8 @@ function Contacto() {
   const [enviando, setEnviando] = useState<boolean>(false);
   const [radicada, setRadicada] = useState<Pqr | null>(null);
 
+  useCargaGlobal(enviando);
+
   const manejarCambio = (campo: keyof ContactoFormState, valor: string) => {
     setFormulario({ ...formulario, [campo]: valor });
     if (radicada) setRadicada(null);
@@ -137,11 +139,11 @@ function Contacto() {
         description="Escríbenos por el canal que prefieras o deja tu solicitud en el buzón: siempre hay alguien del equipo listo para atenderte."
       />
 
-      <div className="contacto-info-grid">
+      <div className={styles.contactoInfoGrid}>
         {INFO_CONTACTO.map((item) => {
           const contenido = (
             <>
-              <span className="contacto-icono" aria-hidden="true">
+              <span className={styles.contactoIcono} aria-hidden="true">
                 {item.icono}
               </span>
               <div>
@@ -157,20 +159,20 @@ function Contacto() {
               href={item.href}
               target={item.href.startsWith('http') ? '_blank' : undefined}
               rel="noreferrer"
-              className="contacto-info-card contacto-info-card-link"
+              className={`${styles.contactoInfoCard} ${styles.contactoInfoCardLink}`}
             >
               {contenido}
             </a>
           ) : (
-            <div key={item.titulo} className="contacto-info-card">
+            <div key={item.titulo} className={styles.contactoInfoCard}>
               {contenido}
             </div>
           );
         })}
       </div>
 
-      <section className="contacto-form-section">
-        <div className="contacto-form-heading">
+      <section className={styles.contactoFormSection}>
+        <div className={styles.contactoFormHeading}>
           <h2>Buzón de PQR</h2>
           <p>
             Elige el tipo de solicitud y cuéntanos qué ocurrió. Tu mensaje llega
@@ -178,16 +180,17 @@ function Contacto() {
           </p>
         </div>
 
-        <form className="contacto-form" onSubmit={manejarEnvio}>
+        <form className={styles.contactoForm} onSubmit={manejarEnvio}>
           <div className="form-group">
             <label>Tipo de solicitud</label>
-            <div className="pqr-tipos" role="group" aria-label="Tipo de solicitud">
+            <div className={styles.pqrTipos} role="group" aria-label="Tipo de solicitud">
               {TIPOS_PQR.map((tipo) => (
                 <button
                   key={tipo.valor}
                   type="button"
                   className={
-                    'pqr-tipo' + (formulario.tipo === tipo.valor ? ' pqr-tipo-activo' : '')
+                    styles.pqrTipo +
+                    (formulario.tipo === tipo.valor ? ` ${styles.pqrTipoActivo}` : '')
                   }
                   aria-pressed={formulario.tipo === tipo.valor}
                   onClick={() => manejarCambio('tipo', tipo.valor)}
