@@ -2,7 +2,8 @@ from datetime import date
 
 from fastapi import (
     APIRouter,
-    Depends
+    Depends,
+    HTTPException
 )
 
 from sqlalchemy.orm import Session
@@ -23,6 +24,12 @@ from app.controllers.disponibilidad_controller import (
     obtener_disponibilidad_por_id
 )
 
+from app.models.usuario import Usuario
+from app.utils.auth import (
+    get_usuario_actual,
+    requerir_roles,
+    verificar_propietario
+)
 from app.utils.response import (
     response_success,
     response_error
@@ -35,7 +42,8 @@ from app.utils.response import (
 
 router = APIRouter(
     prefix="/disponibilidad",
-    tags=["Disponibilidad"]
+    tags=["Disponibilidad"],
+    dependencies=[Depends(get_usuario_actual)]
 )
 
 
@@ -222,11 +230,14 @@ def disponibilidad_rango(
 # 3. CREAR UN BLOQUE DE DISPONIBILIDAD
 # =========================================================
 
-@router.post("")
+@router.post("", dependencies=[Depends(requerir_roles("admin"))])
 def registrar_disponibilidad(
     datos: DisponibilidadCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
 ):
+    # El especialista solo crea disponibilidad para sí mismo (el admin, para cualquiera)
+    verificar_propietario(actual, datos.id_especialista)
     try:
         nueva = crear_disponibilidad(db, datos.model_dump())
         return response_success(
@@ -254,13 +265,19 @@ def registrar_disponibilidad(
 # 4. ACTUALIZAR UN BLOQUE DE DISPONIBILIDAD
 # =========================================================
 
-@router.put("/{id_disponibilidad}")
+@router.put("/{id_disponibilidad}", dependencies=[Depends(requerir_roles("especialista"))])
 def modificar_disponibilidad(
     id_disponibilidad: int,
     datos: DisponibilidadUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
 ):
     try:
+        # Solo el especialista dueño del bloque puede modificarlo
+        existente = obtener_disponibilidad_por_id(db, id_disponibilidad)
+        if existente:
+            verificar_propietario(actual, existente.id_especialista)
+
         actualizada = actualizar_disponibilidad(
             db,
             id_disponibilidad,

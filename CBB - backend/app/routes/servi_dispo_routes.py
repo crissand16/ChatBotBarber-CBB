@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.schema.servi_dispo_schema import (
@@ -11,23 +11,34 @@ from app.controllers.servi_dispo_controller import (
     obtener_servicio_disponibilidad,
     obtener_servicio_disponibilidad_por_id
 )
+from app.controllers.disponibilidad_controller import obtener_disponibilidad_por_id
+from app.models.usuario import Usuario
+from app.utils.auth import get_usuario_actual, requerir_roles, verificar_propietario
 from app.utils.response import response_success, response_error
 
 router = APIRouter(
     prefix="/servicio_disponibilidad",
-    tags=["Servicio Disponibilidad"]
+    tags=["Servicio Disponibilidad"],
+    dependencies=[Depends(get_usuario_actual)]
 )
 
 
-@router.post("")
-def registrar(datos: ServicioDisponibilidadCreate, db: Session = Depends(get_db)):
+@router.post("", dependencies=[Depends(requerir_roles("admin", "especialista"))])
+def registrar(datos: ServicioDisponibilidadCreate, db: Session = Depends(get_db),actual: Usuario = Depends(get_usuario_actual)):
     try:
+        # El especialista solo asocia servicios a sus propios bloques de disponibilidad
+        disponibilidad = obtener_disponibilidad_por_id(db, datos.id_disponibilidad)
+        if disponibilidad:
+            verificar_propietario(actual, disponibilidad.id_especialista)
+
         nuevo = crear_servicio_disponibilidad(db, datos.model_dump())
         return response_success(
             mensaje="Servicio y disponibilidad asociados exitosamente",
             data=ServicioDisponibilidadOut.model_validate(nuevo).model_dump(),
             code=201
         )
+    except HTTPException:
+        raise
     except ValueError as error:
         db.rollback()
         return response_error(

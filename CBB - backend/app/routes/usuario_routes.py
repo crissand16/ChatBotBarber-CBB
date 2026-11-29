@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.config.database import get_db
+from app.utils.auth import get_usuario_actual, requerir_roles
 
 
 from app.schema.usuario_schema import (
@@ -16,6 +17,13 @@ from app.controllers.usuario_controller import (
     login_usuario,
     actualizar_perfil,
     desactivar_especialista
+)
+
+from app.models.usuario import Usuario
+from app.utils.auth import (
+    get_usuario_actual,
+    requerir_roles,
+    verificar_propietario
 )
 
 from app.utils.errores import Conflicto, NoEncontrado
@@ -38,7 +46,7 @@ def _serializar_lista(usuarios):
 # LISTAR TODOS LOS USUARIOS
 # =========================================================
 
-@router.get("")
+@router.get("", dependencies=[Depends(requerir_roles("admin"))])
 def listar_usuarios(db: Session = Depends(get_db)):
     try:
         usuarios = obtener_usuarios(db)
@@ -68,7 +76,7 @@ def listar_usuarios(db: Session = Depends(get_db)):
 # LISTAR CLIENTES
 # =========================================================
 
-@router.get("/clientes")
+@router.get("/clientes", dependencies=[Depends(requerir_roles("admin"))])
 def listar_clientes(db: Session = Depends(get_db)):
     try:
         clientes = obtener_clientes(db)
@@ -98,7 +106,7 @@ def listar_clientes(db: Session = Depends(get_db)):
 # LISTAR ESPECIALISTAS
 # =========================================================
 
-@router.get("/especialistas")
+@router.get("/especialistas", dependencies=[Depends(get_usuario_actual)])
 def listar_especialistas(db: Session = Depends(get_db)):
     try:
         especialistas = obtener_especialistas(db)
@@ -128,7 +136,7 @@ def listar_especialistas(db: Session = Depends(get_db)):
 # LISTAR ADMINISTRADORES
 # =========================================================
 
-@router.get("/administradores")
+@router.get("/administradores", dependencies=[Depends(requerir_roles("admin"))])
 def listar_administradores(db: Session = Depends(get_db)):
     try:
         administradores = obtener_administradores(db)
@@ -159,7 +167,14 @@ def listar_administradores(db: Session = Depends(get_db)):
 # =========================================================
 
 @router.get("/{id_usuario}")
-def consultar_usuario(id_usuario: str, db: Session = Depends(get_db)):
+def consultar_usuario(
+    id_usuario: str,
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
+    # Cada usuario solo consulta sus propios datos (el admin consulta cualquiera)
+    verificar_propietario(actual, id_usuario)
+
     try:
         usuario = obtener_usuario(db, id_usuario)
 
@@ -183,7 +198,6 @@ def consultar_usuario(id_usuario: str, db: Session = Depends(get_db)):
             code=500
         )
 
-
 # =========================================================
 # REGISTRAR USUARIO
 # =========================================================
@@ -191,7 +205,11 @@ def consultar_usuario(id_usuario: str, db: Session = Depends(get_db)):
 @router.post("/registro")
 def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
     try:
-        nuevo_usuario = registrar_usuario(db, datos.model_dump())
+        datos_registro = datos.model_dump()
+        # El registro público SIEMPRE crea clientes: nadie puede auto-asignarse
+        # el rol "admin" o "especialista" enviándolo en el body.
+        datos_registro["rol_usuario"] = "cliente"
+        nuevo_usuario = registrar_usuario(db, datos_registro)
 
         return response_success(
             mensaje="Usuario registrado exitosamente",
@@ -274,8 +292,13 @@ def _error_negocio(error: ValueError, codigo_error: str):
 def editar_especialista(
     id_usuario: str,
     datos: UsuarioPerfilUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
 ):
+
+    # El especialista solo edita su propio perfil (el admin edita cualquiera)
+    verificar_propietario(actual, id_usuario)
+
     try:
         especialista = actualizar_perfil(
             db, id_usuario, datos.model_dump(exclude_unset=True), "especialista"
@@ -304,7 +327,7 @@ def editar_especialista(
 # DESACTIVAR ESPECIALISTA (borrado lógico)
 # =========================================================
 
-@router.delete("/especialistas/{id_usuario}")
+@router.delete("/especialistas/{id_usuario}", dependencies=[Depends(requerir_roles("admin"))])
 def desactivar_especialista_ruta(id_usuario: str, db: Session = Depends(get_db)):
     try:
         especialista = desactivar_especialista(db, id_usuario)
@@ -336,8 +359,12 @@ def desactivar_especialista_ruta(id_usuario: str, db: Session = Depends(get_db))
 def editar_perfil_cliente(
     id_usuario: str,
     datos: UsuarioPerfilUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual),
 ):
+     # Cada cliente solo edita su propio perfil (el admin edita cualquiera)
+    verificar_propietario(actual, id_usuario)
+
     try:
         cliente = actualizar_perfil(
             db, id_usuario, datos.model_dump(exclude_unset=True), "cliente"
@@ -360,3 +387,42 @@ def editar_perfil_cliente(
             error=str(error),
             code=500
         )
+
+
+# =========================================================
+# EDITAR PERFIL DEL ADMINISTRADOR
+# =========================================================
+
+@router.put("/admin/{id_usuario}/perfil")
+def editar_perfil_admin(
+    id_usuario: str,
+    datos: UsuarioPerfilUpdate,
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual),
+):
+     # Cada admin solo edita su propio perfil
+    verificar_propietario(actual, id_usuario)
+
+    try:
+        admin = actualizar_perfil(
+            db, id_usuario, datos.model_dump(exclude_unset=True), "admin"
+        )
+
+        return response_success(
+            mensaje="Perfil actualizado exitosamente",
+            data=UsuarioOut.model_validate(admin).model_dump(),
+            code=200
+        )
+
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "PERFIL_UPDATE_FAILED")
+
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="Error al actualizar el perfil",
+            error=str(error),
+            code=500
+        )
+

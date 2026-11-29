@@ -11,6 +11,7 @@ from app.models.disponibilidad import Disponibilidad
 from app.models.servicio_disponibilidad import ServicioDisponibilidad
 from app.models.usuario import Usuario
 from app.utils.errores import Conflicto, NoEncontrado
+from app.utils.seguridad import crear_token
 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -165,6 +166,8 @@ def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
         "apellidos": usuario.apellidos_usuario,
         "correo": usuario.correo_usuario,
         "rol": usuario.rol_usuario,
+        "token": crear_token(usuario.id_usuario, usuario.rol_usuario),
+        "token_type": "bearer",  # Devolver el token
     }
 
 

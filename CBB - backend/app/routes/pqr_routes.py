@@ -4,12 +4,15 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.controllers.pqr_controller import crear_pqr
 from app.schema.pqr_schema import PqrCreate, PqrOut
+from app.models.usuario import Usuario
+from app.utils.auth import get_usuario_actual, verificar_propietario
 from app.utils.errores import NoEncontrado
 from app.utils.response import response_success, response_error
 
 router = APIRouter(
     prefix="/pqr",
-    tags=["PQR"]
+    tags=["PQR"],
+    dependencies=[Depends(get_usuario_actual)]
 )
 
 
@@ -18,7 +21,11 @@ router = APIRouter(
 # =========================================================
 
 @router.post("")
-def registrar_pqr(datos: PqrCreate, db: Session = Depends(get_db)):
+def registrar_pqr(datos: PqrCreate, db: Session = Depends(get_db), actual: Usuario = Depends(get_usuario_actual)):
+    
+    # Cada usuario solo radica PQR a su propio nombre (el admin, a cualquiera)
+    verificar_propietario(actual, datos.id_usuario)
+    
     try:
         pqr = crear_pqr(db, datos.model_dump())
 

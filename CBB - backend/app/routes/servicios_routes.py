@@ -10,10 +10,12 @@ from app.controllers.servicios_controller import (
     eliminar_servicio
 )
 from app.utils.response import response_success, response_error
+from app.utils.auth import get_usuario_actual, requerir_roles
 
 router = APIRouter(
     prefix="/servicios",
-    tags=["Servicios"]
+    tags=["Servicios"],
+    dependencies=[Depends(get_usuario_actual)]
 )
 
 # =========================================================
@@ -79,7 +81,7 @@ def obtener_por_id(id_servicio: int, db: Session = Depends(get_db)):
 # =========================================================
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(requerir_roles("admin"))])
 def registrar_servicio(datos: ServicioCreate, db: Session = Depends(get_db)):
     try:
         nuevo_servicio = crear_servicio(db, datos.model_dump())
@@ -102,7 +104,7 @@ def registrar_servicio(datos: ServicioCreate, db: Session = Depends(get_db)):
 # =========================================================
 
 
-@router.put("/{id_servicio}")
+@router.put("/{id_servicio}", dependencies=[Depends(requerir_roles("admin"))])
 def editar_servicio(id_servicio: int, datos: ServicioUpdate, db: Session = Depends(get_db)):
     try:
         actualizado = actualizar_servicio(db, id_servicio, datos.model_dump(exclude_unset=True))
@@ -132,7 +134,7 @@ def editar_servicio(id_servicio: int, datos: ServicioUpdate, db: Session = Depen
 # =========================================================
 
 
-@router.delete("/{id_servicio}")
+@router.delete("/{id_servicio}", dependencies=[Depends(requerir_roles("admin"))])
 def borrar_servicio(id_servicio: int, db: Session = Depends(get_db)):
     try:
         eliminado = eliminar_servicio(db, id_servicio)

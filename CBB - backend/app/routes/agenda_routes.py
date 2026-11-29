@@ -32,6 +32,7 @@ from app.utils.response import (
     response_error
 )
 
+from app.utils.auth import get_usuario_actual, requerir_roles, verificar_propietario
 
 router = APIRouter(
     prefix="/agendas",
@@ -135,18 +136,23 @@ def registrar_agenda(
 # =========================================================
 
 @router.get(
-    "/especialista/{id_especialista}"
+    "/especialista/{id_especialista}", dependencies=[Depends(requerir_roles("especialista"))]
 )
 def agendas_por_especialista(
-
     id_especialista: str,
-
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual),
 
 ):
 
-    try:
+    agenda = db.query(Agenda).filter(Agenda.id_agenda == id_agenda).first()
 
+    if agenda is None:
+        return response_error(mensaje="La cita no existe", error="AGENDA_NOT_FOUND", code=404)
+
+    verificar_propietario(actual, agenda.id_cliente)   # solo el cliente de esa cita (o un admin)
+    
+    try:
         datos = obtener_citas_especialista(
             db,
             id_especialista
@@ -185,13 +191,13 @@ def agendas_por_especialista(
 def agendas_por_cliente(
 
     id_cliente: str,
-
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual),  # 1. quién llama (viene del token)
 
 ):
-
+    verificar_propietario(actual, id_cliente)  # 2. ¿es suyo? (ANTES del try)
+    
     try:
-
         datos = obtener_agendas_por_cliente(
             db,
             id_cliente
@@ -269,7 +275,7 @@ def agendas_por_fecha(
 # CAMBIAR ESTADO DE UNA AGENDA
 # =========================================================
 
-@router.patch("/{id_agenda}/estado")
+@router.patch("/{id_agenda}/estado", dependencies=[Depends(requerir_roles("cliente", "especialista"))])
 def cambiar_estado_agenda(
     id_agenda: int,
     payload: AgendaUpdateEstado,  # datos reales que se envían entre el cliente y el servidor
@@ -332,7 +338,18 @@ def cambiar_estado_agenda(
 # =========================================================
 
 @router.delete("/{id_agenda}")
-def anular_agenda(id_agenda: int, db: Session = Depends(get_db)):
+def anular_agenda(
+    id_agenda: int, 
+    db: Session = Depends(get_db), 
+    actual: Usuario = Depends(get_usuario_actual),
+):
+    agenda = db.query(Agenda).filter(Agenda.id_agenda == id_agenda).first()
+
+    if agenda is None:
+        return response_error(mensaje="La cita no existe", error="AGENDA_NOT_FOUND", code=404)
+
+    verificar_propietario(actual, agenda.id_cliente)   # solo el cliente de esa cita (o un admin)
+
     try:
         cancelada = cancelar_agenda(db, id_agenda)
 

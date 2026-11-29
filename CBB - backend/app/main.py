@@ -1,7 +1,8 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config.database import engine
 from app.models import Pqr
@@ -15,6 +16,8 @@ from app.routes.servi_dispo_routes import router as servi_dispo_routes
 from app.routes.servicios_routes import router as servicios_routes
 from app.routes.usuario_routes import router as usuario_routes
 from app.utils.scheduler import iniciar_scheduler
+from app.utils.response import response_error
+from app.utils.auth import get_usuario_actual, requerir_roles
 
 
 @asynccontextmanager
@@ -62,15 +65,29 @@ app.add_middleware(
 API_PREFIX = "/api/v1"
 
 # 8. ROUTES
-app.include_router(disponibilidad_routes, prefix=API_PREFIX)
-app.include_router(usuario_routes, prefix=API_PREFIX)
-app.include_router(servicios_routes, prefix=API_PREFIX)
-app.include_router(servi_dispo_routes, prefix=API_PREFIX)
-app.include_router(detalle_routes, prefix=API_PREFIX)
-app.include_router(agenda_routes, prefix=API_PREFIX)
-app.include_router(factura_routes, prefix=API_PREFIX)
-app.include_router(reporte_routes, prefix=API_PREFIX)
+
+protegido = [Depends(get_usuario_actual)]
+
+app.include_router(disponibilidad_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
+app.include_router(servicios_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
+app.include_router(servi_dispo_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
+app.include_router(detalle_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
+app.include_router(agenda_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
+app.include_router(factura_routes, prefix=API_PREFIX,
+                   dependencies=protegido)
 app.include_router(pqr_routes, prefix=API_PREFIX)
+
+app.include_router(reporte_routes, prefix=API_PREFIX,
+                   dependencies=[Depends(requerir_roles("admin"))])
+
+# usuario_routes mezcla rutas públicas (login, registro) con privadas:
+# se protege ruta por ruta.
+app.include_router(usuario_routes, prefix=API_PREFIX)
 
 
 # 7. INICIO
@@ -86,3 +103,13 @@ def inicio():
         "error": None,
         "code": 200
     }
+
+@app.exception_handler(StarletteHTTPException)
+async def manejar_http_exception(request, exc: StarletteHTTPException):
+    respuesta = response_error(
+        mensaje=str(exc.detail),
+        error=f"HTTP_{exc.status_code}",
+        code=exc.status_code,
+    )
+    respuesta.headers.update(exc.headers or {})
+    return respuesta

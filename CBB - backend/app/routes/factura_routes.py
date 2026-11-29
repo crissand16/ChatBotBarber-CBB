@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
@@ -14,11 +14,19 @@ from app.controllers.factura_controller import (
     obtener_factura_por_agenda,
     actualizar_estado_factura
 )
+from app.models.usuario import Usuario
+from app.utils.auth import (
+    get_usuario_actual,
+    requerir_roles,
+    verificar_acceso_agenda,
+    obtener_agenda_o_404
+)
 from app.utils.response import response_success, response_error
 
 router = APIRouter(
     prefix="/facturas",
-    tags=["Facturas"]
+    tags=["Facturas"],
+    dependencies=[Depends(get_usuario_actual)]
 )
 
 
@@ -26,15 +34,25 @@ router = APIRouter(
 # CREAR FACTURA
 # =========================================================
 
-@router.post("")
-def registrar(datos: FacturaCreate, db: Session = Depends(get_db)):
+@router.post("", dependencies=[Depends(requerir_roles("admin", "especialista"))])
+def registrar(
+    datos: FacturaCreate, 
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
     try:
+        # El especialista solo factura citas que le pertenecen (el admin, cualquiera)
+        agenda = obtener_agenda_o_404(db, datos.id_agenda)
+        verificar_acceso_agenda(db, actual, agenda)
+
         nueva = crear_factura(db, datos.model_dump())
         return response_success(
             mensaje="Factura registrada exitosamente",
             data=FacturaOut.model_validate(nueva).model_dump(),
             code=201
         )
+    except HTTPException:
+        raise
     except ValueError as error:
         return response_error(
             mensaje=str(error),
@@ -54,7 +72,7 @@ def registrar(datos: FacturaCreate, db: Session = Depends(get_db)):
 # LISTAR FACTURAS
 # =========================================================
 
-@router.get("")
+@router.get("", dependencies=[Depends(requerir_roles("admin"))])
 def listar(db: Session = Depends(get_db)):
     try:
         registros = obtener_facturas(db)
@@ -77,7 +95,11 @@ def listar(db: Session = Depends(get_db)):
 # =========================================================
 
 @router.get("/{id_factura}")
-def obtener_por_id(id_factura: int, db: Session = Depends(get_db)):
+def obtener_por_id(
+    id_factura: int, 
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
     try:
         factura = obtener_factura_por_id(db, id_factura)
         if not factura:
@@ -86,11 +108,18 @@ def obtener_por_id(id_factura: int, db: Session = Depends(get_db)):
                 error="FACTURA_NOT_FOUND",
                 code=404
             )
+
+        # Solo el cliente de la cita, su especialista o un admin ven la factura
+        agenda = obtener_agenda_o_404(db, factura.id_agenda)
+        verificar_acceso_agenda(db, actual, agenda)
+        
         return response_success(
             mensaje="Factura encontrada",
             data=FacturaOut.model_validate(factura).model_dump(),
             code=200
         )
+    except HTTPException:
+        raise
     except Exception as error:
         return response_error(
             mensaje="Error al consultar la factura",
@@ -104,8 +133,16 @@ def obtener_por_id(id_factura: int, db: Session = Depends(get_db)):
 # =========================================================
 
 @router.get("/agenda/{id_agenda}")
-def obtener_por_agenda(id_agenda: int, db: Session = Depends(get_db)):
+def obtener_por_agenda(
+    id_agenda: int, 
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
     try:
+        # Solo el cliente de la cita, su especialista o un admin ven la factura
+        agenda = obtener_agenda_o_404(db, id_agenda)
+        verificar_acceso_agenda(db, actual, agenda)
+
         factura = obtener_factura_por_agenda(db, id_agenda)
         if not factura:
             return response_error(
@@ -118,6 +155,8 @@ def obtener_por_agenda(id_agenda: int, db: Session = Depends(get_db)):
             data=FacturaOut.model_validate(factura).model_dump(),
             code=200
         )
+    except HTTPException:
+        raise
     except Exception as error:
         return response_error(
             mensaje="Error al consultar la factura de la agenda",
@@ -130,15 +169,28 @@ def obtener_por_agenda(id_agenda: int, db: Session = Depends(get_db)):
 # ACTUALIZAR ESTADO DE LA FACTURA
 # =========================================================
 
-@router.patch("/{id_factura}/estado")
-def cambiar_estado(id_factura: int, payload: FacturaUpdateEstado, db: Session = Depends(get_db)):
+@router.patch("/{id_factura}/estado", dependencies=[Depends(requerir_roles("admin", "especialista"))])
+def cambiar_estado(
+    id_factura: int, 
+    payload: FacturaUpdateEstado, 
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
     try:
+        # El especialista solo cambia el estado de facturas de sus citas (el admin, todas)
+        factura_actual = obtener_factura_por_id(db, id_factura)
+        if factura_actual:
+            agenda = obtener_agenda_o_404(db, factura_actual.id_agenda)
+            verificar_acceso_agenda(db, actual, agenda)
+
         factura = actualizar_estado_factura(db, id_factura, payload.nuevo_estado)
         return response_success(
             mensaje=f"Estado de la factura actualizado a '{factura.estado_factura}'",
             data=FacturaOut.model_validate(factura).model_dump(),
             code=200
         )
+    except HTTPException:
+        raise
     except ValueError as error:
         db.rollback()
         return response_error(
