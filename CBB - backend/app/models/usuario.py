@@ -12,6 +12,10 @@ class Usuario(Base):
         primary_key=True
     )
 
+    # Debe existir porque chk_usuario_tipo_documento la referencia; el esquema
+    # de Supabase ya la tiene (ver bootstrap_supabase.py).
+    tipo_documento_usuario = Column(String(10))
+
     nombres_usuario = Column(
         String(40),
         nullable=False

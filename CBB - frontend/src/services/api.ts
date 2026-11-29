@@ -6,8 +6,11 @@ const STORAGE_KEY = 'cbb_usuario';
 
 // URL base del backend FastAPI. Todas las rutas del backend
 // están montadas bajo el prefijo /api/v1 (ver app/main.py).
+// En Vercel se define VITE_API_URL con la URL pública del backend.
+const backendUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api/v1',
+  baseURL: `${backendUrl.replace(/\/$/, '')}/api/v1`,
   headers: {
     'Content-Type': 'application/json',
   },

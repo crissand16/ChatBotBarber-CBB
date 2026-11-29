@@ -1,14 +1,13 @@
-import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 // 'success' (verde) = acciones normales/positivas.
 // 'danger'  (rojo)  = acciones peligrosas (cancelar, eliminar, etc.).
 // 'outline' = acción secundaria neutra (azul rey).
 export type ButtonVariant = 'success' | 'danger' | 'outline';
 
-export interface ButtonProps {
+export interface ButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick'> {
   children: ReactNode;
-  type?: 'button' | 'submit' | 'reset';
   variant?: ButtonVariant;
-  disabled?: boolean;
   onClick?: () => void;
 }

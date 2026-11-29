@@ -17,7 +17,7 @@ function RutaProtegida({ children, roles }: Props) {
     return <Navigate to="/login" replace />;
   }
 
-  if (roles && !roles.includes(usuario.rol)) {
+  if (roles?.length && !roles.includes(usuario.rol)) {
     return <Navigate to="/inicio" replace />;
   }
 
