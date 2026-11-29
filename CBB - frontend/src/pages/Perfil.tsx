@@ -37,7 +37,7 @@ function Perfil() {
    const idUsuario = usuario?.id_usuario;
   // Solo el cliente edita su propio perfil. Los datos de los especialistas los
   // modifica únicamente el administrador, desde la pantalla Equipo.
-  const puedeEditarPerfil = usuario?.rol === 'cliente' ;
+  const puedeEditarPerfil = usuario?.rol === 'cliente';
   const [formulario, setFormulario] = useState<PerfilFormState>(FORMULARIO_PERFIL_VACIO);
   const [cargandoPerfil, setCargandoPerfil] = useState<boolean>(false);
   const [guardandoPerfil, setGuardandoPerfil] = useState<boolean>(false);

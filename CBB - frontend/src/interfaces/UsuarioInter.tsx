@@ -30,6 +30,8 @@ export interface UsuarioLogin {
   apellidos: string;
   correo: string;
   rol: string;
+  token: string;
+  token_type: string;
 }
 
 
