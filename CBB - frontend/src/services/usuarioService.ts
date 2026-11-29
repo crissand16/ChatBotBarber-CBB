@@ -57,8 +57,8 @@ export const editarEspecialista = async (
   datos: UsuarioPerfilUpdate
 ): Promise<Usuario> => {
 
-  const { data } = await api.patch<ApiResponse<Usuario>>(
-
+  const { data } = await api.put<ApiResponse<Usuario>>(
+    
     `/usuarios/especialistas/${idUsuario}`,
     datos
   );
@@ -70,17 +70,33 @@ export const desactivarEspecialista = async (
   idUsuario: string
 ): Promise<Usuario> => {
   const { data } = await api.delete<ApiResponse<Usuario>>(
-    `/usuarios/especialistas/${idUsuario}`
+
+    `/usuarios/especialistas/${idUsuario}`,
   );
   return data.data;
 };
 
+// El especialista edita su propio perfil con este mismo endpoint (PUT);
+// el backend valida con el JWT que solo pueda modificar el suyo.
 export const editarPerfilCliente = async (
   idUsuario: string,
   datos: UsuarioPerfilUpdate
 ): Promise<Usuario> => {
   const { data } = await api.put<ApiResponse<Usuario>>(
     `/usuarios/clientes/${idUsuario}/perfil`,
+    datos
+  );
+  return data.data;
+};
+
+// El administrador edita su propio perfil (el backend rechaza con 403 si el
+// id no corresponde al del token).
+export const editarPerfilAdmin = async (
+  idUsuario: string,
+  datos: UsuarioPerfilUpdate
+): Promise<Usuario> => {
+  const { data } = await api.put<ApiResponse<Usuario>>(
+    `/usuarios/admin/${idUsuario}/perfil`,
     datos
   );
   return data.data;

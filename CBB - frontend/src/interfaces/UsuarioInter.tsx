@@ -34,8 +34,8 @@ export interface UsuarioLogin {
   token_type: string;
 }
 
-
-// Body de PATCH /usuarios/especialistas/{id} y PATCH /usuarios/clientes/{id}/perfil
+// Body de PUT /usuarios/especialistas/{id}, PUT /usuarios/clientes/{id}/perfil
+// y PUT /usuarios/admin/{id}/perfil
 // (app/schema/usuario_schema.py -> UsuarioPerfilUpdate). Todos los campos son opcionales.
 export interface UsuarioPerfilUpdate {
   nombres_usuario?: string;

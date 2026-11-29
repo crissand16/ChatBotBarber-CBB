@@ -5,6 +5,7 @@ function Button({
   type = 'button',
   variant = 'success',
   disabled = false,
+  title,
   onClick,
   className = '',
   ...rest
@@ -15,6 +16,7 @@ function Button({
       type={type}
       className={`btn btn-${variant} ${className}`.trim()}
       disabled={disabled}
+      title={title}
       onClick={onClick}
     >
       {children}

@@ -1321,3 +1321,8 @@
   justify-content: center;
   border-radius: 6px; /* Bordes ligeramente redondeados (opcional) */
 }
+
+/* Botones de acción (editar / eliminar) dentro de la tarjeta de servicio */
+.servicio-card .acciones-fila {
+  margin-top: 16px;
+}
