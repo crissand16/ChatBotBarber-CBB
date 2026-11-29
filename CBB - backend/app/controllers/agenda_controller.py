@@ -164,12 +164,12 @@ def crear_agenda(db: Session, datos: AgendaCreate):
         # 3. CREAR AGENDA CON EL PRECIO CALCULADO AUTOMÁTICAMENTE
         # =========================================================
 
-        estado_agenda_val = getattr(datos, "estado_agenda", None) or "pendiente"
-
+        # El estado siempre se fija en el servidor: las citas nuevas empiezan
+        # pendientes. El cliente ya no puede enviar estado_agenda.
         agenda = Agenda(
             id_cliente=datos.id_cliente,
             precio_total=float(servicio.precio_servicio),
-            estado_agenda=estado_agenda_val,
+            estado_agenda="pendiente",
             fecha_creacion_agenda=datetime.now()
         )
 

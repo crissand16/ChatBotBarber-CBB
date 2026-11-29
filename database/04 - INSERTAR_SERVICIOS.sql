@@ -5,7 +5,7 @@
 INSERT INTO servicios (
     nombre_servicio, 
     precio_servicio, 
-    duracion_minutos, 
+    duracion_minutos_servicio,
     descripcion_servicio
 ) VALUES 
 -- ---------------------------------------------------------

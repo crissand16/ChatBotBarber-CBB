@@ -7,11 +7,11 @@ INSERT INTO agenda (
     id_cliente,
     estado_agenda,
     precio_total,
-    fecha_creacion
+    fecha_creacion_agenda
 )
 SELECT
     'CL001',                
-    'confirmada',  
+    'aceptada',
     45000.00,                      
     NOW()                               
 FROM disponibilidad d
@@ -25,11 +25,11 @@ INSERT INTO agenda (
     id_cliente,
     estado_agenda,
     precio_total,
-    fecha_creacion
+    fecha_creacion_agenda
 )
 SELECT
     'CL004',                
-    'confirmada',  
+    'aceptada',
     25000.00,                      
     NOW()                               
 FROM disponibilidad d

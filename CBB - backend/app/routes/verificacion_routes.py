@@ -176,3 +176,55 @@ def reenviar_codigo_registro(
             error="REENVIO_ERROR",
             code=500
         )
+
+
+@router.post("/reenviar-login")
+def reenviar_codigo_login(
+    datos: ReenviarCodigoRequest,
+    db: Session = Depends(get_db)
+):
+    """Reenvía el código de inicio de sesión (el frontend lo usa en la pantalla OTP)."""
+    try:
+        if datos.tipo != "LOGIN":
+            return response_error(
+                mensaje="Esta ruta solo permite reenviar códigos de inicio de sesión",
+                error="TIPO_VERIFICACION_INVALIDO",
+                code=400
+            )
+
+        usuario = (
+            db.query(Usuario)
+            .filter(Usuario.correo_usuario == datos.email)
+            .first()
+        )
+
+        if not usuario or not usuario.email_verificado:
+            # No se revela si el correo existe; se mantiene el mismo mensaje.
+            return response_error(
+                mensaje="No fue posible reenviar el código a ese correo",
+                error="REENVIO_LOGIN_RECHAZADO",
+                code=404
+            )
+
+        resultado = crear_y_enviar_codigo(db, datos.email, "LOGIN")
+
+        return response_success(
+            mensaje="Código reenviado correctamente",
+            data=resultado,
+            code=200
+        )
+
+    except ValueError as error:
+        return response_error(
+            mensaje=str(error),
+            error="REENVIO_LOGIN_FAILED",
+            code=429
+        )
+
+    except Exception:
+        db.rollback()
+        return response_error(
+            mensaje="No fue posible reenviar el código",
+            error="REENVIO_LOGIN_ERROR",
+            code=500
+        )

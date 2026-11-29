@@ -39,7 +39,9 @@ def crear_y_enviar_codigo(db: Session, email: str, tipo: str):
         if segundos < TIEMPO_REENVIO_SEGUNDOS:
             raise ValueError("Debes esperar 60 segundos antes de solicitar otro código")
 
-    # Invalidar códigos anteriores
+    # Se consultan los códigos anteriores, pero solo se invalidan después de
+    # enviar el nuevo con éxito. Si el SMTP falla, el usuario conserva su
+    # código vigente en vez de quedarse sin ninguno.
     anteriores = (
         db.query(VerificacionEmail)
         .filter(
@@ -49,9 +51,6 @@ def crear_y_enviar_codigo(db: Session, email: str, tipo: str):
         )
         .all()
     )
-
-    for anterior in anteriores:
-        anterior.verificado = True
 
     codigo = generar_codigo()
 
@@ -74,6 +73,10 @@ def crear_y_enviar_codigo(db: Session, email: str, tipo: str):
         db.delete(nuevo)
         db.commit()
         raise RuntimeError("No fue posible enviar el código al correo") from error
+
+    for anterior in anteriores:
+        anterior.verificado = True
+    db.commit()
 
     return {
         "correo": email,

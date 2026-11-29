@@ -230,7 +230,7 @@ def disponibilidad_rango(
 # 3. CREAR UN BLOQUE DE DISPONIBILIDAD
 # =========================================================
 
-@router.post("", dependencies=[Depends(requerir_roles("admin"))])
+@router.post("", dependencies=[Depends(requerir_roles("admin", "especialista"))])
 def registrar_disponibilidad(
     datos: DisponibilidadCreate,
     db: Session = Depends(get_db),

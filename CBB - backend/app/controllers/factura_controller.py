@@ -1,8 +1,12 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.models.factura import Factura
 from app.models.agenda import Agenda
+
+TASA_IVA = Decimal("0.19")
 
 
 # =========================================================
@@ -14,11 +18,18 @@ def crear_factura(db: Session, datos: dict):
     if not agenda:
         raise ValueError("La agenda indicada no existe")
 
+    # Los importes ya no se toman del cliente: se derivan del precio real de
+    # la agenda con la misma tasa del 19 % que aplica el trigger de la BD.
+    subtotal = Decimal(str(agenda.precio_total)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    iva = (subtotal * TASA_IVA).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
     nueva = Factura(
         id_agenda=datos["id_agenda"],
-        subtotal_factura=datos["subtotal_factura"],
-        iva_factura=datos["iva_factura"],
-        total_factura=datos["total_factura"],
+        subtotal_factura=subtotal,
+        iva_factura=iva,
+        total_factura=subtotal + iva,
         metodo_pago_factura=datos.get("metodo_pago_factura") or "efectivo"
     )
 

@@ -237,7 +237,7 @@ INNER JOIN servicio_disponibilidad sd ON dt.id_servicio_disponibilidad = sd.id_s
 INNER JOIN servicios s ON sd.id_servicios = s.id_servicios
 INNER JOIN disponibilidad d ON sd.id_disponibilidad = d.id_disponibilidad
 INNER JOIN usuario especialista ON d.id_especialista = especialista.id_usuario
-WHERE a.estado_agenda IN ('pendiente', 'confirmada')
+WHERE a.estado_agenda IN ('pendiente', 'aceptada')
 ORDER BY
     d.fecha_disponibilidad,
     d.hora_inicio_disponibilidad;
