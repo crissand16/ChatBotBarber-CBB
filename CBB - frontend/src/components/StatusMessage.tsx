@@ -1,11 +1,13 @@
 import type { StatusMessageProps } from '../interfaces/StatusMessageInter';
 import styles from './StatusMessage.module.css';
 
-const ICONOS: Record<StatusMessageProps['tono'], string> = {
-  cargando: '',
-  error: '⚠️',
-  vacio: '🗂️',
-  exito: '✅',
+import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X, File, Check, TriangleExclamationPoint, RotateCcw } from 'lucide-react';
+
+const ICONOS: Record<StatusMessageProps['tono'], React.ReactNode> = {
+  cargando: <RotateCcw size={28} color="#007AFC" strokeWidth={1.8} />,
+  error: <TriangleExclamationPoint size={28} color="#fc1d00" strokeWidth={1.8} />,
+  vacio: <File size={28} color="#007AFC" strokeWidth={1.8} />,
+  exito: <Check size={28} color="#04ff19" strokeWidth={1.8} />,
 };
 
 const TONO_CLASE: Record<StatusMessageProps['tono'], string> = {

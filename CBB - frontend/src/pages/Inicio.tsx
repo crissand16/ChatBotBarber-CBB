@@ -8,7 +8,7 @@ import { obtenerServicios } from '../services/servicioService';
 import { useAuth } from '../context/AuthContext';
 import styles from './Inicio.module.css';
 
-import { UserRound, Bot, Calendar, Scissors, Clock } from 'lucide-react';
+import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight } from 'lucide-react';
 
 const PASOS_BIENVENIDA = [
   {
@@ -122,14 +122,14 @@ function Inicio() {
                   ${(servicioDestacado?.precio_servicio ?? 25000).toLocaleString('es-CO')}
                 </span>
                 <span className={styles.destacadoDuration}>
-                  <Clock size={15} color="#f00606" strokeWidth={1.8} /> {servicioDestacado?.duracion_minutos_servicio ?? 30} min
+                  <Clock size={15} color="#f00606" strokeWidth={1.8} margin-bottom="4px" /> {servicioDestacado?.duracion_minutos_servicio ?? 30} min
                 </span>
               </div>
             </div>
           </div>
 
           <div className={styles.destacadoArrow} aria-hidden="true">
-            ➔
+            <ArrowRight size={20} color="#007AFC" strokeWidth={1.8} />
           </div>
         </button>
       </section>

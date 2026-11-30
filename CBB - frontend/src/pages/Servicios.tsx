@@ -24,6 +24,8 @@ import { useAuth } from '../context/AuthContext';
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import styles from './Servicios.module.css';
 
+import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X } from 'lucide-react';
+
 const FORMULARIO_VACIO: ServicioFormState = {
   nombre_servicio: '',
   precio_servicio: '',
@@ -199,8 +201,9 @@ function Servicios() {
 
   return (
     <Layout>
+      
       <PageHeader
-        eyebrow="Catálogo Exclusivo"
+        eyebrow="Catálogo Exclusivo" 
         title="Nuestros Servicios"
         description="Cortes clásicos, perfilados de barba, tratamientos y experiencias de barbería profesional."
         actions={
@@ -218,7 +221,7 @@ function Servicios() {
 
       <div className={styles.searchBox}>
         <span className={styles.searchIcon} aria-hidden="true">
-          🔍
+          <Search size={20} color="#007AFC" strokeWidth={1.8} />
         </span>
         <input
           type="text"
@@ -234,7 +237,7 @@ function Servicios() {
             onClick={() => setBusqueda('')}
             aria-label="Limpiar búsqueda"
           >
-            ✕
+            <X size={20} color="#007AFC" strokeWidth={1.8} />
           </button>
         )}
       </div>
@@ -302,7 +305,7 @@ function Servicios() {
                   : 'Guardar servicio'}
             </Button>
             <Button type="button" variant="outline" onClick={cerrarFormulario}>
-              Cancelar
+              cA
             </Button>
           </div>
         </form>
@@ -333,7 +336,7 @@ function Servicios() {
               <div>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardIcon} aria-hidden="true">
-                    ✂️
+                    <Scissors size={28} color="#007AFC" strokeWidth={1.8} />
                   </div>
                   <div>
                     <h3 className={styles.cardTitle}>{servicio.nombre_servicio}</h3>
@@ -347,7 +350,7 @@ function Servicios() {
               <div>
                 <div className="servicio-meta">
                   <span>${servicio.precio_servicio.toLocaleString('es-CO')}</span>
-                  <span>⏱️ {servicio.duracion_minutos_servicio} min</span>
+                  <span> <Clock size={20} color="#ffffff" strokeWidth={1.8} /> {servicio.duracion_minutos_servicio} min</span>
                 </div>
 
                 {(esCliente || puedeGestionar) && (

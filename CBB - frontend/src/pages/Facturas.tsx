@@ -16,6 +16,8 @@ const ESTADO_A_CLASE: Record<string, string> = {
   pagada: 'badge-confirmada',
 };
 
+import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X, File, RotateCcw } from 'lucide-react';
+
 function Facturas() {
   const [facturas, setFacturas] = useState<Factura[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -123,8 +125,9 @@ function Facturas() {
       {!cargando && !error && (
         <div style={{ marginTop: 18 }}>
           <Button variant="outline" onClick={actualizar}>
-            Actualizar
+           <RotateCcw size={28} color="#007AFC" strokeWidth={1.8} /> Actualizar
           </Button>
+          
         </div>
       )}
     </Layout>

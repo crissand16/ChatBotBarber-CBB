@@ -26,6 +26,8 @@ import {
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import styles from './Perfil.module.css';
 
+import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X, File, RotateCcw, UserCog, Settings, LogOut, CaretsFromAxisHorizontal, CaretsToAxisHorizontal  } from 'lucide-react';
+
 const ROL_ETIQUETA: Record<string, string> = {
   cliente: 'Cliente',
   especialista: 'Especialista',
@@ -160,7 +162,7 @@ function Perfil() {
 
               <dl className={styles.perfilLista}>
                 <div>
-                  <dt>Documento:</dt>
+                  <td>ID</td>
                   <dd>{usuario.id_usuario}</dd>
                 </div>
               </dl>
@@ -175,29 +177,29 @@ function Perfil() {
                 className={styles.menuItem}
               >
                 <span className={styles.menuItemLeft}>
-                  <span aria-hidden="true">✏️</span>
+                  <span aria-hidden="true"><UserCog size={28} color="#007AFC" strokeWidth={1.8} /></span>
                   <span>Editar Perfil</span>
                 </span>
                 <span className={styles.menuArrow}>
-                  {mostrarFormularioEdicion ? '▲' : '➔'}
+                  {mostrarFormularioEdicion ? <CaretsToAxisHorizontal size={24} color="#007AFC" strokeWidth={1.8} /> : <CaretsFromAxisHorizontal size={24} color="#007AFC" strokeWidth={1.8} />}
                 </span>
               </button>
             )}
 
             <Link to="/citas" className={styles.menuItem}>
               <span className={styles.menuItemLeft}>
-                <span aria-hidden="true">📅</span>
+                <span aria-hidden="true"><Calendar size={28} color="#007AFC" strokeWidth={1.8} /></span>
                 <span>Mis Citas</span>
               </span>
-              <span className={styles.menuArrow}>➔</span>
+              <span className={styles.menuArrow}></span>
             </Link>
 
             <Link to="/contacto" className={styles.menuItem}>
               <span className={styles.menuItemLeft}>
-                <span aria-hidden="true">⚙️</span>
+                <span aria-hidden="true"><Settings size={28} color="#007AFC" strokeWidth={1.8} /></span>
                 <span>Soporte y Buzón PQR</span>
               </span>
-              <span className={styles.menuArrow}>➔</span>
+              <span className={styles.menuArrow}></span>
             </Link>
 
             <button
@@ -206,10 +208,10 @@ function Perfil() {
               className={styles.menuLogout}
             >
               <span className={styles.menuItemLeft}>
-                <span aria-hidden="true">🚪</span>
+                <span aria-hidden="true"><LogOut size={28} color="#f5120b" strokeWidth={1.8} /></span>
                 <span>Cerrar Sesión</span>
               </span>
-              <span>➔</span>
+              <span></span>
             </button>
           </div>
 
