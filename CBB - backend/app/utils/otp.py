@@ -26,3 +26,4 @@ def verificar_codigo(codigo: str, codigo_hash: str):
         generar_hash(codigo),
         codigo_hash
     )
+#obsoleto

@@ -7,6 +7,7 @@ import type {
   RespuestaLogin,
   UsuarioPerfilUpdate,
 } from '../interfaces/UsuarioInter';
+import type {RespuestaRegistro} from '../interfaces/RespuestaRegistro';
 
 export const obtenerUsuarios = async (): Promise<Usuario[]> => {
   const { data } = await api.get<ApiResponse<Usuario[]>>('/usuarios');
@@ -37,8 +38,12 @@ export const obtenerUsuarioPorId = async (
 
 export const registrarUsuario = async (
   datos: UsuarioRegistro
-): Promise<Usuario> => {
-  const { data } = await api.post<ApiResponse<Usuario>>('/usuarios/registro', datos);
+): Promise<RespuestaRegistro> => {
+  const { data } = await api.post<ApiResponse<RespuestaRegistro>>(
+    '/usuarios/registro',
+    datos
+  );
+
   return data.data;
 };
 

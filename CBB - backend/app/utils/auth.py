@@ -1,5 +1,4 @@
 # Dependencias de autenticación:
-
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer

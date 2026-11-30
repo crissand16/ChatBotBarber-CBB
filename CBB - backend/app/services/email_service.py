@@ -19,7 +19,7 @@ def _construir_html_otp(
     minutos_vencimiento: int = 5,
     logo_src: str | None = None,
 ) -> str:
-    nombre_limpio = nombre_usuario.strip() if nombre_usuario else "Cliente"
+    nombre_usuario = nombre_usuario.strip() if nombre_usuario else "Cliente"
 
 
     return f"""<!DOCTYPE html>
@@ -36,17 +36,15 @@ def _construir_html_otp(
         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px; background-color: #111827; border-radius: 16px; padding: 36px 28px; border: 1px solid #1f2937;">
           <tr>
             <td style="text-align: center;">
-              {logo_html}
 
               <!-- Título de marca -->
               <div style="font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px;">
-                <span style="color: #ffffff;">ChatBot</span>
-                <span style="color: #3b82f6;">Barber</span>
+                <span style="color: #3b82f6; margin-top: 10px; margin-bottom: 10px; padding-top: 10px; padding-bottom: 10px;">ChatBotBarber</span>
               </div>
 
               <!-- Saludo personalizado -->
               <h2 style="margin: 0 0 10px; color: #ffffff; font-size: 20px; font-weight: 700;">
-                ¡Hola querido usuario!
+                ¡Hola querido {nombre_usuario}!
               </h2>
               <p style="margin: 0 0 24px; color: #94a3b8; font-size: 14px; line-height: 1.6;">
                 Recibimos una solicitud para verificar tu cuenta. Ingresa el siguiente código de seguridad antes que expire en <strong style="color: #FA0707;">{minutos_vencimiento} minutos</strong>:
@@ -88,8 +86,8 @@ def enviar_codigo(
         raise RuntimeError("Falta configurar SMTP_USER o SMTP_PASSWORD")
 
     mensaje = EmailMessage()
-    mensaje["Subject"] = "Código de verificación - ChatBot Barber"
-    mensaje["From"] = f"ChatBot Barber <{SMTP_USER}>"
+    mensaje["Subject"] = "Código de verificación - ChatBotBarber"
+    mensaje["From"] = f"ChatBotBarber <{SMTP_USER}>"
     mensaje["To"] = email_destino
 
     nombre_limpio = nombre_usuario.strip() if nombre_usuario else "Usuario"
@@ -97,7 +95,7 @@ def enviar_codigo(
     # 1. Texto plano de respaldo
     mensaje.set_content(f"""Hola {nombre_limpio},
 
-Tu código de verificación para ChatBot Barber es:
+Tu código de verificación para ChatBotBarber es:
 
 {codigo}
 
@@ -106,7 +104,7 @@ Tu estilo, nuestra pasión.
 
 Si no solicitaste esta verificación, ignora este mensaje.
 
-Equipo ChatBot Barber.
+Equipo ChatBotBarber.
 """)
 
     # 2. Resolver logo (URL pública o CID embebido desde archivo local)
@@ -147,3 +145,150 @@ Equipo ChatBot Barber.
 
         servidor.login(SMTP_USER, SMTP_PASSWORD)
         servidor.send_message(mensaje)
+
+
+def _enviar_notificacion(
+    email_destino: str,
+    asunto: str,
+    nombre_usuario: str,
+    titulo: str,
+    mensaje_texto: str,
+    detalle: str,
+):
+    """
+    Envía notificaciones informativas sin intervenir en el proceso
+    de autenticación.
+    """
+    if not SMTP_USER or not SMTP_PASSWORD:
+        raise RuntimeError("Falta configurar SMTP_USER o SMTP_PASSWORD")
+
+    from html import escape
+
+    nombre = escape(nombre_usuario or "Usuario")
+    mensaje_seguro = escape(mensaje_texto)
+    detalle_seguro = escape(detalle)
+
+    mensaje = EmailMessage()
+    mensaje["Subject"] = asunto
+    mensaje["From"] = f"ChatBotBarber <{SMTP_USER}>"
+    mensaje["To"] = email_destino
+
+    mensaje.set_content(
+        f"""Hola {nombre},
+
+{mensaje_texto}
+
+{detalle}
+
+Gracias por utilizar ChatBotBarber.
+Tu estilo, nuestra pasión.
+
+Equipo ChatBotBarber.
+"""
+    )
+
+    html_contenido = f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body style="margin:0;padding:30px;background:#070d19;
+font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">
+    <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td align="center">
+                <table width="100%" cellpadding="30" cellspacing="0"
+                style="max-width:480px;background:#111827;
+                border-radius:16px;border:1px solid #1f2937;">
+                    <tr>
+                        <td align="center">
+                            <h1 style="color:#3b82f6;">
+                                ChatBotBarber
+                            </h1>
+
+                            <h2 style="color:#ffffff;">
+                                {titulo}
+                            </h2>
+
+                            <p style="color:#cbd5e1;font-size:15px;
+                            line-height:1.7;">
+                                Hola <strong>{nombre}</strong>,
+                            </p>
+
+                            <p style="color:#94a3b8;font-size:14px;
+                            line-height:1.7;">
+                                {mensaje_seguro}
+                            </p>
+
+                            <div style="background:#0b1324;
+                            border:1px solid #2563eb;border-radius:10px;
+                            padding:16px;margin:20px 0;">
+                                <p style="color:#60a5fa;margin:0;
+                                font-size:14px;">
+                                    {detalle_seguro}
+                                </p>
+                            </div>
+
+                            <p style="color:#64748b;font-size:12px;">
+                                Tu estilo, nuestra pasión.
+                            </p>
+
+                            <p style="color:#64748b;font-size:12px;">
+                                Equipo ChatBotBarber
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>"""
+
+    mensaje.add_alternative(html_contenido, subtype="html")
+
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as servidor:
+        if SMTP_USE_TLS:
+            servidor.starttls()
+
+        servidor.login(SMTP_USER, SMTP_PASSWORD)
+        servidor.send_message(mensaje)
+
+
+def enviar_correo_bienvenida(
+    email_destino: str,
+    nombre_usuario: str,
+):
+    _enviar_notificacion(
+        email_destino=email_destino,
+        asunto="¡Bienvenido a ChatBotBarber!",
+        nombre_usuario=nombre_usuario,
+        titulo="¡Tu cuenta ha sido creada!",
+        mensaje_texto=(
+            "Tu correo ha sido verificado y tu cuenta "
+            "se ha creado exitosamente. Ya puedes disfrutar "
+            "de los servicios de ChatBotBarber."
+        ),
+        detalle="¡Gracias por formar parte de nuestra comunidad!",
+    )
+
+
+def enviar_notificacion_inicio_sesion(
+    email_destino: str,
+    nombre_usuario: str,
+):
+    from datetime import datetime
+
+    fecha_hora = datetime.now().strftime("%d/%m/%Y a las %H:%M")
+
+    _enviar_notificacion(
+        email_destino=email_destino,
+        asunto="Nuevo inicio de sesión - ChatBotBarber",
+        nombre_usuario=nombre_usuario,
+        titulo="Inicio de sesión exitoso",
+        mensaje_texto=(
+            "Te informamos que se ha iniciado sesión "
+            "correctamente en tu cuenta de ChatBotBarber."
+        ),
+        detalle=f"Fecha y hora del acceso: {fecha_hora}",
+    )

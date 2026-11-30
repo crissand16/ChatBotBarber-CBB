@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.utils.auth import get_usuario_actual, requerir_roles
 from app.controllers.verificacion_controller import crear_y_enviar_codigo
+from sqlalchemy import or_
 
 from app.schema.usuario_schema import (
     LoginRequest, UsuarioCreate, UsuarioOut, UsuarioPerfilUpdate
@@ -15,7 +16,7 @@ from app.controllers.usuario_controller import (
     obtener_especialistas,
     obtener_administradores,
     obtener_usuario,
-    registrar_usuario,
+    preparar_datos_registro,
     login_usuario,
     actualizar_perfil,
     desactivar_especialista
@@ -207,24 +208,48 @@ def consultar_usuario(
 # =========================================================
 
 
+
 @router.post("/registro")
 def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
     try:
+        correo = str(datos.correo_usuario).strip().lower()
+
+        # Comprobar si el documento o correo ya están registrados.
+        usuario_existente = (
+            db.query(Usuario)
+            .filter(
+                or_(
+                    Usuario.id_usuario == datos.id_usuario,
+                    Usuario.correo_usuario == correo
+                )
+            )
+            .first()
+        )
+
+        if usuario_existente:
+            return response_error(
+                mensaje="Ya existe una cuenta con ese documento o correo electrónico",
+                error="USUARIO_ALREADY_EXISTS",
+                code=409
+            )
+
+        # Preparar los datos sin crear todavía el usuario.
         datos_registro = datos.model_dump()
-        datos_registro["rol_usuario"] = "cliente"
+        datos_registro["correo_usuario"] = correo
+        datos_registro = preparar_datos_registro(datos_registro)
 
-        nuevo_usuario = registrar_usuario(db, datos_registro)
-
+        # Enviar el OTP y almacenar los datos temporalmente.
         resultado = crear_y_enviar_codigo(
-            db,
-            nuevo_usuario.correo_usuario,
-            "REGISTRO"
+            db=db,
+            email=correo,
+            tipo="REGISTRO",
+            datos_registro=datos_registro
         )
 
         return response_success(
             mensaje="Registro iniciado. Revisa tu correo para verificar la cuenta.",
             data={
-                "correo": nuevo_usuario.correo_usuario,
+                "correo": correo,
                 "email_verificado": False,
                 "verificacion_requerida": True,
                 "expira_en_segundos": resultado["expira_en_segundos"]
@@ -242,14 +267,13 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
 
     except Exception:
         db.rollback()
-        # Antes el 500 ocultaba la causa real (columna/falta de tabla/SMTP).
-        # Se deja el log en el servidor sin exponerlo en la respuesta.
-        logger.exception("Error al registrar usuario")
+        logger.exception("Error al iniciar el registro")
         return response_error(
-            mensaje="No fue posible completar el registro o enviar el código",
+            mensaje="No fue posible iniciar el registro o enviar el código",
             error="USUARIO_CREATE_FAILED",
             code=500
         )
+
 
 
 # =========================================================

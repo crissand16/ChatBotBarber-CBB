@@ -55,3 +55,20 @@ export interface UsuarioPerfilUpdate {
   fecha_nacimiento_usuario?: string;
 
 }
+
+export type ModoVerificacion = 'login' | 'registro';
+
+export interface SolicitudVerificarOtp {
+  correo: string;
+  codigo: string;
+}
+
+export interface SolicitudReenviarOtp {
+  correo: string;
+  modo?: ModoVerificacion;
+}
+
+export interface RespuestaVerificacionRegistro {
+  verificado: boolean;
+  mensaje?: string;
+}

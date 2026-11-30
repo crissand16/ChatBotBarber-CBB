@@ -102,9 +102,14 @@ function Registro() {
       // El backend envía un código de registro; la cuenta no sirve hasta
       // verificarlo, así que no se puede saltar directo al login.
       navigate(
-        `/verificar-codigo?correo=${encodeURIComponent(registrado.correo_usuario)}&modo=registro`,
-        { replace: true }
-      );
+      `/verificar-codigo?correo=${encodeURIComponent(registrado.correo)}&modo=registro`,
+      {
+        replace: true,
+        state: {
+          expiraEnSegundos: registrado.expira_en_segundos,
+        },
+      }
+    );
     } catch (err) {
       setError(obtenerMensajeError(err, 'No se pudo completar el registro.'));
     } finally {

@@ -17,6 +17,39 @@ from app.utils.seguridad import crear_token
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
+def preparar_datos_registro(datos: dict) -> dict:
+    """
+    Prepara los datos de un usuario antes de verificar su correo.
+    No crea el usuario en la base de datos.
+    """
+
+    datos_preparados = datos.copy()
+
+    # Normalizar correo
+    datos_preparados["correo_usuario"] = (
+        datos_preparados["correo_usuario"].strip().lower()
+    )
+
+    # Proteger la contraseña antes de almacenarla temporalmente
+    contrasena_plana = datos_preparados["contrasena_usuario"]
+    datos_preparados["contrasena_usuario"] = pwd_context.hash(
+        contrasena_plana
+    )
+
+    # Convertir la fecha a texto para almacenarla en JSONB
+    fecha_nacimiento = datos_preparados["fecha_nacimiento_usuario"]
+
+    if isinstance(fecha_nacimiento, date):
+        datos_preparados["fecha_nacimiento_usuario"] = (
+            fecha_nacimiento.isoformat()
+        )
+
+    # El rol de registro público siempre será cliente
+    datos_preparados["rol_usuario"] = "cliente"
+
+    return datos_preparados
+
+
 # =========================================================
 # LISTAR USUARIOS CON ROL CLIENTE
 # =========================================================
