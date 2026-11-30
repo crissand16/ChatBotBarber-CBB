@@ -1,0 +1,41 @@
+.chatPlaceholder {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 56px 32px;
+  text-align: center;
+  max-width: 480px;
+  margin: 20px auto;
+  box-shadow: var(--shadow-card);
+}
+
+.chatPlaceholderIcono {
+  font-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  background-color: var(--color-royal-blue-subtle);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 20px;
+  margin-bottom: 18px;
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+.chatPlaceholder h3 {
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.chatPlaceholder p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.chatPlaceholder strong {
+  color: var(--color-royal-blue-light);
+}

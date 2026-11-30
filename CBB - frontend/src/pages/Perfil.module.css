@@ -1,0 +1,167 @@
+.perfilContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 580px;
+}
+
+.perfilCard {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 34px;
+  box-shadow: var(--shadow-card);
+}
+
+.perfilAvatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  flex-shrink: 0;
+  border: 3px solid rgba(59, 130, 246, 0.4);
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.35);
+}
+
+.perfilDatos {
+  flex: 1;
+}
+
+.perfilHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.perfilHeaderRow h2 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.perfilEmail {
+  color: var(--color-royal-blue-light);
+  font-size: 14px;
+  margin: 4px 0 12px;
+  font-weight: 500;
+}
+
+.perfilLista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perfilLista div {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.perfilLista dt {
+  color: var(--text-muted);
+  min-width: 90px;
+}
+
+.perfilLista dd {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.menuCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-align: left;
+}
+
+.menuItem:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.menuItemLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menuArrow {
+  color: var(--text-muted);
+}
+
+.menuLogout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: rgba(239, 68, 68, 0.05);
+  border: none;
+  color: #f87171;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-align: left;
+}
+
+.menuLogout:hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.perfilSecciones {
+  animation: pageFadeIn 0.25s ease;
+}
+
+.exitoSpacing {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 640px) {
+  .perfilCard {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 20px;
+  }
+
+  .perfilHeaderRow {
+    justify-content: center;
+  }
+
+  .perfilLista div {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

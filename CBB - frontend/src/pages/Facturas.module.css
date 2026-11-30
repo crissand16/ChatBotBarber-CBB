@@ -1,0 +1,51 @@
+.tablaWrapper {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.tablaFacturas {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.tablaFacturas th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  padding: 15px 20px;
+  background-color: #151b29;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.tablaFacturas td {
+  padding: 15px 20px;
+  font-size: 14px;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.tablaFacturas tr:last-child td {
+  border-bottom: none;
+}
+
+.tablaFacturas tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.total {
+  font-weight: 700;
+  color: var(--color-primary, #007afc);
+}
+
+.seccionTitulo {
+  margin: 28px 0 14px;
+  font-size: 18px;
+}

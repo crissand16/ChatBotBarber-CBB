@@ -1,0 +1,186 @@
+.mensajeSpacing {
+  margin-bottom: 20px;
+}
+
+.tablaWrapper {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.tablaUsuarios {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.tablaUsuarios th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  padding: 15px 20px;
+  background-color: #151b29;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.tablaUsuarios td {
+  padding: 15px 20px;
+  font-size: 14px;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.tablaUsuarios tr:last-child td {
+  border-bottom: none;
+}
+
+.tablaUsuarios tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.sinAcciones {
+  color: var(--text-muted);
+}
+
+/* Opción de cambio de rol (promover / revertir) en el formulario de Equipo. */
+.cambioRol {
+  margin: 4px 0 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(19, 24, 37, 0.55));
+}
+
+.cambioRolRevertir {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(19, 24, 37, 0.55));
+}
+
+.cambioRolEncabezado {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cambioRolIcono {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--color-royal-blue-subtle);
+  color: #93c5fd;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cambioRolRevertir .cambioRolIcono {
+  background: var(--color-gold-subtle);
+  color: #fbbf24;
+}
+
+.cambioRolTitulo {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cambioRolTexto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cambioRolOpcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.cambioRolOpcion:hover {
+  border-color: var(--border-card-hover);
+}
+
+.cambioRolOpcionActiva {
+  border-color: var(--color-royal-blue-light);
+  background: var(--color-royal-blue-subtle);
+}
+
+.cambioRolRevertir .cambioRolOpcionActiva {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: var(--color-gold-subtle);
+}
+
+.cambioRolInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.cambioRolInput:focus-visible + .cambioRolSwitch {
+  outline: 2px solid var(--color-royal-blue-light);
+  outline-offset: 2px;
+}
+
+.cambioRolSwitch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: #334155;
+  transition: background-color 0.2s ease;
+}
+
+.cambioRolSwitch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  transition: transform 0.2s ease;
+}
+
+.cambioRolInput:checked + .cambioRolSwitch {
+  background: var(--color-royal-blue);
+}
+
+.cambioRolRevertir .cambioRolInput:checked + .cambioRolSwitch {
+  background: var(--color-gold-dark);
+}
+
+.cambioRolInput:checked + .cambioRolSwitch::after {
+  transform: translateX(16px);
+}
+
+.cambioRolEtiqueta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cambioRolNota {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}

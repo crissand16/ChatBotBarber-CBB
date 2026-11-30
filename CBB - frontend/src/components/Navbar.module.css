@@ -1,0 +1,101 @@
+.navbarMobile {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 60px;
+  padding: 0 16px;
+  background-color: rgba(12, 16, 26, 0.88);
+  backdrop-filter: blur(14px);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.navbarMobileLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbarMobileTitulo {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.hamburguesa {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.hamburguesa:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.hamburguesa span {
+  width: 20px;
+  height: 2px;
+  background-color: var(--text-primary);
+  border-radius: 2px;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.hamburguesaAbierta span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.hamburguesaAbierta span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburguesaAbierta span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.profileLink {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 17px;
+  transition: var(--transition-fast);
+}
+
+.profileLink:hover {
+  background-color: rgba(37, 99, 235, 0.28);
+  border-color: var(--color-royal-blue-light);
+}
+
+@media (max-width: 640px) {
+  .navbarMobile {
+    display: flex;
+  }
+}

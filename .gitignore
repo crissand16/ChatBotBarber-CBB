@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secretos y entornos
+.env
+.env.*
+!.env.example
+
+# Node / build
+node_modules/
+dist/
+
+# Vercel
+.vercel/
+
+# Herramientas locales
+.opencode/
+graphify-out/
