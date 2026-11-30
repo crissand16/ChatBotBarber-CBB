@@ -54,7 +54,7 @@ except Exception as error:
 # 2. CREACIÓN DE LA APLICACIÓN
 app = FastAPI(lifespan=lifespan)
 
-app.title = "API chatbotbarber"
+app.title = "API ChatBotBarber"
 app.description = "API de gestión"
 app.version = "1.0.0"
 
