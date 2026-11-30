@@ -153,6 +153,17 @@ export const editarPerfilCliente = async (
   return data.data;
 };
 
+// El administrador concede el rol de especialista desde Equipo.
+// El backend valida que el objetivo sea cliente y que quien llame sea admin.
+export const promoverClienteAEspecialista = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}/promover-especialista`
+  );
+  return data.data;
+};
+
 // El administrador edita su propio perfil (el backend rechaza con 403 si el
 // id no corresponde al del token).
 export const editarPerfilAdmin = async (

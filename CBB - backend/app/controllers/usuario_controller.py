@@ -324,3 +324,17 @@ def reactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
     db.commit()
     db.refresh(usuario)
     return usuario
+
+
+# =========================================================
+# PROMOVER CLIENTE A ESPECIALISTA (solo admin)
+# =========================================================
+# El cambio es uno solo: rol_usuario. No se tocan las citas ya registradas
+# como cliente ni se crea disponibilidad automáticamente.
+
+def promover_a_especialista(db: Session, id_usuario: str) -> Usuario:
+    cliente = _obtener_con_rol(db, id_usuario, "cliente")
+    cliente.rol_usuario = "especialista"
+    db.commit()
+    db.refresh(cliente)
+    return cliente

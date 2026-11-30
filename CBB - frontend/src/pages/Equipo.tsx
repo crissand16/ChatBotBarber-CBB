@@ -19,6 +19,7 @@ import {
   obtenerAdministradores,
   editarEspecialista,
   editarPerfilCliente,
+  promoverClienteAEspecialista,
   desactivarEspecialista,
   desactivarCliente,
   reactivarEspecialista,
@@ -57,6 +58,7 @@ function Equipo() {
   const [formulario, setFormulario] = useState<PerfilFormState>(FORMULARIO_PERFIL_VACIO);
   const [errorFormulario, setErrorFormulario] = useState<string>('');
   const [guardando, setGuardando] = useState<boolean>(false);
+  const [promoverEspecialista, setPromoverEspecialista] = useState<boolean>(false);
 
   const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
@@ -96,6 +98,7 @@ function Equipo() {
   const iniciarEdicion = (usuario: Usuario) => {
     setEditando(usuario);
     setFormulario(aFormularioPerfil(usuario));
+    setPromoverEspecialista(false);
     setErrorFormulario('');
     setMensaje(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -104,6 +107,7 @@ function Equipo() {
   const cancelarEdicion = () => {
     setEditando(null);
     setFormulario(FORMULARIO_PERFIL_VACIO);
+    setPromoverEspecialista(false);
     setErrorFormulario('');
   };
 
@@ -124,15 +128,25 @@ function Equipo() {
     }
 
     const rol = editando.rol_usuario;
+    const nombre = `${editando.nombres_usuario} ${editando.apellidos_usuario}`.trim();
+    const promover = rol === 'cliente' && promoverEspecialista;
     setGuardando(true);
     try {
       if (rol === 'cliente') {
         await editarPerfilCliente(editando.id_usuario, aPayloadPerfil(formulario));
+        if (promover) {
+          await promoverClienteAEspecialista(editando.id_usuario);
+        }
       } else {
         await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
       }
       cancelarEdicion();
-      setMensaje({ tono: 'exito', texto: `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.` });
+      setMensaje({
+        tono: 'exito',
+        texto: promover
+          ? `${nombre} ahora es especialista. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de especialista.`
+          : `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.`,
+      });
       await cargarUsuarios();
     } catch (err) {
       setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar la persona.'));
@@ -256,6 +270,24 @@ function Equipo() {
               />
             </div>
           </div>
+
+          {editando.rol_usuario === 'cliente' && (
+            <div className="form-group">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={promoverEspecialista}
+                  onChange={(e) => setPromoverEspecialista(e.target.checked)}
+                  disabled={guardando}
+                />
+                {' '}Promover a especialista
+              </label>
+              <small>
+                El rol y los permisos se actualizan al guardar. La persona debe
+                volver a iniciar sesión para ver el menú de especialista.
+              </small>
+            </div>
+          )}
 
           {errorFormulario && <p className="form-error">{errorFormulario}</p>}
 

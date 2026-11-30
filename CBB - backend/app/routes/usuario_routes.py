@@ -25,6 +25,7 @@ from app.controllers.usuario_controller import (
     desactivar_especialista,
     desactivar_cliente,
     reactivar_usuario,
+    promover_a_especialista,
 )
 
 from app.models.usuario import Usuario
@@ -544,6 +545,37 @@ def editar_perfil_cliente(
         db.rollback()
         return response_error(
             mensaje="Error al actualizar el perfil",
+            error=str(error),
+            code=500
+        )
+
+
+# =========================================================
+# PROMOVER CLIENTE A ESPECIALISTA (solo admin)
+# =========================================================
+
+@router.patch(
+    "/clientes/{id_usuario}/promover-especialista",
+    dependencies=[Depends(requerir_roles("admin"))],
+)
+def promover_cliente_a_especialista(
+    id_usuario: str,
+    db: Session = Depends(get_db),
+):
+    try:
+        cliente = promover_a_especialista(db, id_usuario)
+        return response_success(
+            mensaje="El cliente ahora es especialista",
+            data=UsuarioOut.model_validate(cliente).model_dump(),
+            code=200
+        )
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "PROMOCION_ESPECIALISTA_FAILED")
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="No se pudo promover al cliente",
             error=str(error),
             code=500
         )
