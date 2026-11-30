@@ -1,4 +1,5 @@
 import type { ButtonProps } from '../interfaces/ButtonInter';
+import styles from './Button.module.css';
 
 function Button({
   children,
@@ -7,11 +8,14 @@ function Button({
   disabled = false,
   title,
   onClick,
+  className = '',
+  ...rest
 }: ButtonProps) {
   return (
     <button
+      {...rest}
       type={type}
-      className={`btn btn-${variant}`}
+      className={`${styles.btn} ${styles[variant]} ${className}`.trim()}
       disabled={disabled}
       title={title}
       onClick={onClick}

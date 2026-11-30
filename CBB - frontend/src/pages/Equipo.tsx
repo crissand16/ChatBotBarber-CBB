@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type {FormEvent} from 'react';
+import type { FormEvent } from 'react';
 
-import { BiPencil } from "react-icons/bi";
-import { BiSolidTrash } from "react-icons/bi";
+import { BiPencil, BiSolidTrash } from 'react-icons/bi';
 
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
@@ -13,14 +12,19 @@ import type { Usuario } from '../interfaces/UsuarioInter';
 import type { FiltroRolUsuario, MensajeAccion } from '../interfaces/EquipoInter';
 import type { PerfilFormState } from '../interfaces/PerfilFormInter';
 
-
 import {
   obtenerUsuarios,
   obtenerClientes,
   obtenerEspecialistas,
   obtenerAdministradores,
   editarEspecialista,
+  editarPerfilCliente,
+  promoverClienteAEspecialista,
+  revertirEspecialistaACliente,
   desactivarEspecialista,
+  desactivarCliente,
+  reactivarEspecialista,
+  reactivarCliente,
 } from '../services/usuarioService';
 import { obtenerMensajeError } from '../services/apiError';
 import { validarPerfil } from '../services/validaciones';
@@ -29,8 +33,8 @@ import {
   aFormularioPerfil,
   aPayloadPerfil,
 } from '../services/perfilForm';
-
-import '../App.css';
+import { useCargaGlobal } from '../hooks/useCargaGlobal';
+import styles from './Equipo.module.css';
 
 const FILTROS: { valor: FiltroRolUsuario; etiqueta: string }[] = [
   { valor: 'todos', etiqueta: 'Todos' },
@@ -45,6 +49,8 @@ const ROL_A_CLASE: Record<string, string> = {
   admin: 'badge-cancelada',
 };
 
+type CambioRol = 'promover' | 'revertir' | null;
+
 function Equipo() {
   const [filtro, setFiltro] = useState<FiltroRolUsuario>('todos');
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -55,12 +61,14 @@ function Equipo() {
   const [formulario, setFormulario] = useState<PerfilFormState>(FORMULARIO_PERFIL_VACIO);
   const [errorFormulario, setErrorFormulario] = useState<string>('');
   const [guardando, setGuardando] = useState<boolean>(false);
+  const [cambioRol, setCambioRol] = useState<CambioRol>(null);
 
   const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
 
+  useCargaGlobal(cargando || guardando || procesandoId !== null);
 
-    const cargarUsuarios = useCallback(async () => {
+  const cargarUsuarios = useCallback(async () => {
     setCargando(true);
     setError('');
 
@@ -93,6 +101,7 @@ function Equipo() {
   const iniciarEdicion = (usuario: Usuario) => {
     setEditando(usuario);
     setFormulario(aFormularioPerfil(usuario));
+    setCambioRol(null);
     setErrorFormulario('');
     setMensaje(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -101,6 +110,7 @@ function Equipo() {
   const cancelarEdicion = () => {
     setEditando(null);
     setFormulario(FORMULARIO_PERFIL_VACIO);
+    setCambioRol(null);
     setErrorFormulario('');
   };
 
@@ -120,14 +130,35 @@ function Equipo() {
       return;
     }
 
+    const rol = editando.rol_usuario;
+    const nombre = `${editando.nombres_usuario} ${editando.apellidos_usuario}`.trim();
+    const cambio = cambioRol;
     setGuardando(true);
     try {
-      await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
+      if (rol === 'cliente') {
+        await editarPerfilCliente(editando.id_usuario, aPayloadPerfil(formulario));
+        if (cambio === 'promover') {
+          await promoverClienteAEspecialista(editando.id_usuario);
+        }
+      } else {
+        await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
+        if (cambio === 'revertir') {
+          await revertirEspecialistaACliente(editando.id_usuario);
+        }
+      }
       cancelarEdicion();
-      setMensaje({ tono: 'exito', texto: 'Especialista actualizado correctamente.' });
+
+      let texto = `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.`;
+      if (cambio === 'promover') {
+        texto = `${nombre} ahora es especialista. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de especialista.`;
+      } else if (cambio === 'revertir') {
+        texto = `${nombre} ahora es cliente. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de cliente.`;
+      }
+
+      setMensaje({ tono: 'exito', texto });
       await cargarUsuarios();
     } catch (err) {
-      setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar el especialista.'));
+      setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar la persona.'));
     } finally {
       setGuardando(false);
     }
@@ -144,19 +175,53 @@ function Equipo() {
     setMensaje(null);
 
     try {
-      await desactivarEspecialista(usuario.id_usuario);
+      if (usuario.rol_usuario === 'cliente') {
+        await desactivarCliente(usuario.id_usuario);
+      } else {
+        await desactivarEspecialista(usuario.id_usuario);
+      }
       setMensaje({ tono: 'exito', texto: `${nombre} fue desactivado.` });
       await cargarUsuarios();
     } catch (err) {
       setMensaje({
         tono: 'error',
-        texto: obtenerMensajeError(err, 'No se pudo desactivar al especialista.'),
+        texto: obtenerMensajeError(err, 'No se pudo desactivar a la persona.'),
       });
     } finally {
       setProcesandoId(null);
     }
   };
 
+  const manejarReactivar = async (usuario: Usuario) => {
+    setProcesandoId(usuario.id_usuario);
+    setMensaje(null);
+
+    try {
+      if (usuario.rol_usuario === 'cliente') {
+        await reactivarCliente(usuario.id_usuario);
+      } else {
+        await reactivarEspecialista(usuario.id_usuario);
+      }
+      setMensaje({
+        tono: 'exito',
+        texto: `${usuario.nombres_usuario} ${usuario.apellidos_usuario} fue reactivado.`,
+      });
+      await cargarUsuarios();
+    } catch (err) {
+      setMensaje({
+        tono: 'error',
+        texto: obtenerMensajeError(err, 'No se pudo reactivar a la persona.'),
+      });
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const esCliente = editando?.rol_usuario === 'cliente';
+  const esEspecialista = editando?.rol_usuario === 'especialista';
+  const cambioSeleccionado =
+    (esCliente && cambioRol === 'promover') ||
+    (esEspecialista && cambioRol === 'revertir');
 
   return (
     <Layout>
@@ -169,7 +234,7 @@ function Equipo() {
       {editando && (
         <form className="panel-form" onSubmit={manejarGuardar}>
           <h3 className="panel-form-titulo">
-            Editar especialista: {editando.nombres_usuario} {editando.apellidos_usuario}
+            Editar {editando.rol_usuario}: {editando.nombres_usuario} {editando.apellidos_usuario}
           </h3>
 
           <div className="panel-form-grid">
@@ -221,6 +286,67 @@ function Equipo() {
             </div>
           </div>
 
+          {(esCliente || esEspecialista) && (
+            <div
+              className={
+                styles.cambioRol +
+                (esEspecialista ? ' ' + styles.cambioRolRevertir : '')
+              }
+            >
+              <div className={styles.cambioRolEncabezado}>
+                <span className={styles.cambioRolIcono} aria-hidden="true">
+                  {esCliente ? '★' : '↩'}
+                </span>
+                <div>
+                  <h4 className={styles.cambioRolTitulo}>
+                    {esCliente ? 'Promover a especialista' : 'Volver a cliente'}
+                  </h4>
+                  <p className={styles.cambioRolTexto}>
+                    {esCliente
+                      ? 'Concede el rol de especialista para que pueda atender citas y cargar su disponibilidad.'
+                      : 'Quita el rol de especialista. La persona deja de aparecer en la agenda como profesional.'}
+                  </p>
+                </div>
+              </div>
+
+              <label
+                className={
+                  styles.cambioRolOpcion +
+                  (cambioSeleccionado ? ' ' + styles.cambioRolOpcionActiva : '')
+                }
+              >
+                <input
+                  type="checkbox"
+                  className={styles.cambioRolInput}
+                  aria-describedby="cambio-rol-nota"
+                  checked={cambioSeleccionado}
+                  onChange={(e) =>
+                    setCambioRol(
+                      e.target.checked
+                        ? esCliente
+                          ? 'promover'
+                          : 'revertir'
+                        : null
+                    )
+                  }
+                  disabled={guardando}
+                />
+                <span className={styles.cambioRolSwitch} aria-hidden="true" />
+                <span className={styles.cambioRolEtiqueta}>
+                  {esCliente
+                    ? 'Sí, conceder rol de especialista'
+                    : 'Sí, revertir a cliente'}
+                </span>
+              </label>
+
+              <p id="cambio-rol-nota" className={styles.cambioRolNota}>
+                {esCliente
+                  ? 'El cambio se aplica al guardar. La persona debe volver a iniciar sesión para ver el menú de especialista.'
+                  : 'Si tiene citas futuras pendientes o aceptadas, el cambio se bloqueará. Se liberarán sus horarios futuros sin citas; el historial y las facturas se conservan.'}
+              </p>
+            </div>
+          )}
+
           {errorFormulario && <p className="form-error">{errorFormulario}</p>}
 
           <div className="panel-form-acciones">
@@ -234,8 +360,11 @@ function Equipo() {
         </form>
       )}
 
-      {mensaje && <StatusMessage tono={mensaje.tono} titulo={mensaje.texto} />}
-
+      {mensaje && (
+        <div className={styles.mensajeSpacing}>
+          <StatusMessage tono={mensaje.tono} titulo={mensaje.texto} />
+        </div>
+      )}
 
       <div className="tabs-filtro">
         {FILTROS.map((opcion) => (
@@ -263,15 +392,17 @@ function Equipo() {
       )}
 
       {!cargando && !error && usuarios.length > 0 && (
-        <div className="tabla-wrapper">
-          <table className="tabla-usuarios">
+        <div className={styles.tablaWrapper}>
+          <table className={styles.tablaUsuarios}>
             <thead>
               <tr>
                 <th>Nombre</th>
                 <th>Correo</th>
                 <th>Teléfono</th>
                 <th>Rol</th>
+                <th>Estado</th>
                 <th>Registrado</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -281,41 +412,56 @@ function Equipo() {
                     {usuario.nombres_usuario} {usuario.apellidos_usuario}
                   </td>
                   <td>{usuario.correo_usuario}</td>
-                  <td>{usuario.telefono_usuario ?? '  '}</td>
+                  <td>{usuario.telefono_usuario ?? '—'}</td>
                   <td>
                     <span className={'badge ' + (ROL_A_CLASE[usuario.rol_usuario] ?? '')}>
                       {usuario.rol_usuario}
                     </span>
                   </td>
                   <td>
-                    {usuario.fecha_registro_usuario
-                      ? new Date(usuario.fecha_registro_usuario).toLocaleDateString('es-CO')
-                      : ' '}
+                    <span className={'badge ' + (usuario.activo === false ? 'badge-cancelada' : 'badge-confirmada')}>
+                      {usuario.activo === false ? 'Inactivo' : 'Activo'}
+                    </span>
                   </td>
                   <td>
-                    {usuario.rol_usuario === 'especialista' ? (
+                    {usuario.fecha_registro_usuario
+                      ? new Date(usuario.fecha_registro_usuario).toLocaleDateString('es-CO')
+                      : '—'}
+                  </td>
+                  <td>
+                    {usuario.rol_usuario === 'cliente' || usuario.rol_usuario === 'especialista' ? (
                       <div className="acciones-fila">
                         <Button
                           variant="outline"
                           onClick={() => iniciarEdicion(usuario)}
                           disabled={procesandoId === usuario.id_usuario}
-                          title="Editar" //Muestra el texto al pasar el cursor
+                          title="Editar"
                         >
-                          <BiPencil size={20}/>
+                          <BiPencil size={20} />
                         </Button>
-                        (
+
+                        {usuario.activo === false ? (
+                          <Button
+                            variant="success"
+                            onClick={() => manejarReactivar(usuario)}
+                            disabled={procesandoId === usuario.id_usuario}
+                            title="Reactivar"
+                          >
+                            Reactivar
+                          </Button>
+                        ) : (
                           <Button
                             variant="danger"
                             onClick={() => manejarDesactivar(usuario)}
                             disabled={procesandoId === usuario.id_usuario}
                             title="Desactivar"
                           >
-                            <BiSolidTrash size={20}/>
+                            <BiSolidTrash size={20} />
                           </Button>
-                        ) 
+                        )}
                       </div>
                     ) : (
-                      '  '
+                      <span className={styles.sinAcciones}>—</span>
                     )}
                   </td>
                 </tr>

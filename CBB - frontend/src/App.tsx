@@ -1,11 +1,14 @@
 import AppRoutes from './routes/AppRoutes';
 import { AuthProvider } from './context/AuthContext';
+import { LoadingProvider } from './context/LoadingContext';
 
 function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <LoadingProvider>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </LoadingProvider>
   );
 }
 

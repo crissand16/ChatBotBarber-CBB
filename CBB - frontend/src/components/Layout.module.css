@@ -1,0 +1,102 @@
+.appLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  position: relative;
+}
+
+.mainContent {
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  min-height: 100vh;
+  padding: 34px 40px;
+  animation: pageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  z-index: 1;
+}
+
+/* Luz ambiental en esquina superior derecha */
+.mainContent::before {
+  content: '';
+  position: fixed;
+  top: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Barra de navegación inferior móvil */
+.bottomNavMobile {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(12, 16, 26, 0.94);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-subtle);
+  z-index: 29;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.bottomNavItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 12px;
+  transition: var(--transition-smooth);
+}
+
+.bottomNavIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bottomNavItem:hover {
+  color: var(--text-primary);
+}
+
+.bottomNavItemActive {
+  color: var(--color-royal-blue-light);
+}
+
+.bottomNavItemActive .bottomNavIcon {
+  transform: translateY(-1px);
+}
+
+@media (min-width: 641px) and (max-width: 880px) {
+  .mainContent {
+    margin-left: 78px;
+    width: calc(100% - 78px);
+    padding: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bottomNavMobile {
+    display: flex;
+  }
+
+  .mainContent {
+    margin-left: 0;
+    width: 100%;
+    padding: 16px;
+    padding-top: calc(60px + 18px);
+    padding-bottom: calc(64px + 24px);
+  }
+}

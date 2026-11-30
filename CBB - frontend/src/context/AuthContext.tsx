@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { UsuarioLogin } from '../interfaces/UsuarioInter';
 
@@ -24,6 +24,14 @@ const leerUsuarioGuardado = (): UsuarioLogin | null => {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioLogin | null>(leerUsuarioGuardado);
+
+  // El interceptor de axios dispara un evento 'storage' al recibir un 401;
+  // así el usuario en memoria se limpia aunque el localStorage ya esté vacío.
+  useEffect(() => {
+    const sincronizar = () => setUsuario(leerUsuarioGuardado());
+    window.addEventListener('storage', sincronizar);
+    return () => window.removeEventListener('storage', sincronizar);
+  }, []);
 
   const iniciarSesion = (nuevoUsuario: UsuarioLogin) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevoUsuario));

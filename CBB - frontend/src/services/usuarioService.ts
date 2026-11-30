@@ -4,8 +4,10 @@ import type {
   Usuario,
   UsuarioRegistro,
   UsuarioLogin,
-  UsuarioPerfilUpdate
+  RespuestaLogin,
+  UsuarioPerfilUpdate,
 } from '../interfaces/UsuarioInter';
+import type {RespuestaRegistro} from '../interfaces/RespuestaRegistro';
 
 export const obtenerUsuarios = async (): Promise<Usuario[]> => {
   const { data } = await api.get<ApiResponse<Usuario[]>>('/usuarios');
@@ -36,26 +38,61 @@ export const obtenerUsuarioPorId = async (
 
 export const registrarUsuario = async (
   datos: UsuarioRegistro
-): Promise<Usuario> => {
-  const { data } = await api.post<ApiResponse<Usuario>>('/usuarios/registro', datos);
+): Promise<RespuestaRegistro> => {
+  const { data } = await api.post<ApiResponse<RespuestaRegistro>>(
+    '/usuarios/registro',
+    datos
+  );
+
   return data.data;
 };
 
 export const loginUsuario = async (
   correo_usuario: string,
   contrasena_usuario: string
-): Promise<UsuarioLogin> => {
-  const { data } = await api.post<ApiResponse<UsuarioLogin>>('/usuarios/login', {
+): Promise<RespuestaLogin> => {
+  const { data } = await api.post<ApiResponse<RespuestaLogin>>('/usuarios/login', {
     correo_usuario,
     contrasena_usuario,
   });
   return data.data;
 };
 
+// El backend emite el JWT solo después de validar el código de 6 dígitos.
+export const verificarCodigoLogin = async (
+  correo: string,
+  codigo: string
+): Promise<UsuarioLogin> => {
+  const { data } = await api.post<ApiResponse<UsuarioLogin>>('/verificacion/login', {
+    email: correo,
+    codigo,
+  });
+  return data.data;
+};
+
+export const verificarCodigoRegistro = async (
+  correo: string,
+  codigo: string
+): Promise<void> => {
+  await api.post<ApiResponse<unknown>>('/verificacion/registro', {
+    email: correo,
+    codigo,
+  });
+};
+
+export const reenviarCodigo = async (
+  correo: string,
+  modo: 'login' | 'registro'
+): Promise<void> => {
+  const ruta = modo === 'login' ? '/verificacion/reenviar-login' : '/verificacion/reenviar-registro';
+  await api.post<ApiResponse<unknown>>(ruta, { email: correo, tipo: modo === 'login' ? 'LOGIN' : 'REGISTRO' });
+};
+
 export const editarEspecialista = async (
   idUsuario: string,
   datos: UsuarioPerfilUpdate
 ): Promise<Usuario> => {
+
   const { data } = await api.put<ApiResponse<Usuario>>(
     
     `/usuarios/especialistas/${idUsuario}`,
@@ -75,6 +112,34 @@ export const desactivarEspecialista = async (
   return data.data;
 };
 
+// El admin edita clientes y especialistas desde /usuarios.
+export const desactivarCliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.delete<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}`
+  );
+  return data.data;
+};
+
+export const reactivarCliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}/reactivar`
+  );
+  return data.data;
+};
+
+export const reactivarEspecialista = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/especialistas/${idUsuario}/reactivar`
+  );
+  return data.data;
+};
+
 // El especialista edita su propio perfil con este mismo endpoint (PUT);
 // el backend valida con el JWT que solo pueda modificar el suyo.
 export const editarPerfilCliente = async (
@@ -84,6 +149,28 @@ export const editarPerfilCliente = async (
   const { data } = await api.put<ApiResponse<Usuario>>(
     `/usuarios/clientes/${idUsuario}/perfil`,
     datos
+  );
+  return data.data;
+};
+
+// El administrador concede el rol de especialista desde Equipo.
+// El backend valida que el objetivo sea cliente y que quien llame sea admin.
+export const promoverClienteAEspecialista = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}/promover-especialista`
+  );
+  return data.data;
+};
+
+// El administrador revierte un especialista a cliente desde Equipo.
+// El backend bloquea la operación si tiene citas futuras pendientes/aceptadas.
+export const revertirEspecialistaACliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/especialistas/${idUsuario}/revertir-cliente`
   );
   return data.data;
 };

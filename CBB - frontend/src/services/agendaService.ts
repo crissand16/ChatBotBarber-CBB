@@ -1,3 +1,5 @@
+import { AxiosError } from 'axios';
+
 import api from './api';
 import type { ApiResponse } from '../interfaces/ApiResponse';
 import type { Agenda, AgendaCreate, EstadoAgenda } from '../interfaces/AgendaInter';
@@ -49,4 +51,39 @@ export const cambiarEstadoAgenda = async (
 // la disponibilidad asociada automáticamente.
 export const anularAgenda = async (idAgenda: number): Promise<void> => {
   await api.delete<ApiResponse<null>>(`/agendas/${idAgenda}`);
+};
+
+// Administrador: todas las citas, sin filtrar por fecha (GET /agendas).
+// El backend responde 404 cuando todavía no hay ninguna: es un estado vacío
+// legítimo, no un error que deba mostrarse.
+export const obtenerTodasLasAgendas = async (): Promise<Agenda[]> => {
+  try {
+    const { data } = await api.get<ApiResponse<Agenda[]>>('/agendas');
+    return data.data;
+  } catch (error) {
+    if (error instanceof AxiosError && error.response?.status === 404) {
+      return [];
+    }
+    throw error;
+  }
+};
+
+// Cambia la fecha/hora de una cita moviéndola a otro horario libre del mismo
+// servicio (PATCH /agendas/{id}/reprogramar). El backend libera el horario
+// anterior, ocupa el nuevo y valida permisos por rol.
+export const reprogramarAgenda = async (
+  idAgenda: number,
+  idServicioDisponibilidad: number
+): Promise<Agenda> => {
+  const { data } = await api.patch<ApiResponse<Agenda>>(
+    `/agendas/${idAgenda}/reprogramar`,
+    { id_servicio_disponibilidad: idServicioDisponibilidad }
+  );
+  return data.data;
+};
+
+// Solo administrador: elimina la cita (DELETE /agendas/{id}/definitivo).
+// A diferencia de anularAgenda (que solo cancela), esta la borra del listado.
+export const eliminarAgenda = async (idAgenda: number): Promise<void> => {
+  await api.delete<ApiResponse<null>>(`/agendas/${idAgenda}/definitivo`);
 };

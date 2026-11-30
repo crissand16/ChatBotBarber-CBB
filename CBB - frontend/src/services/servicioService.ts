@@ -26,6 +26,7 @@ export const actualizarServicio = async (
 ): Promise<Servicio> => {
   const { data } = await api.put<ApiResponse<Servicio>>(`/servicios/${id}`, datos);
   return data.data;
+
 };
 
 // Solo el administrador puede eliminar (el backend responde 403 al resto).

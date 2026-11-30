@@ -1,0 +1,24 @@
+.reportesForm {
+  max-width: 820px;
+}
+
+.downloadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.downloadBtn {
+  min-width: 150px;
+}
+
+.downloadIcon {
+  flex-shrink: 0;
+}
+
+.statusSpacing {
+  margin-bottom: 16px;
+}
