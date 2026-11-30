@@ -164,6 +164,17 @@ export const promoverClienteAEspecialista = async (
   return data.data;
 };
 
+// El administrador revierte un especialista a cliente desde Equipo.
+// El backend bloquea la operación si tiene citas futuras pendientes/aceptadas.
+export const revertirEspecialistaACliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/especialistas/${idUsuario}/revertir-cliente`
+  );
+  return data.data;
+};
+
 // El administrador edita su propio perfil (el backend rechaza con 403 si el
 // id no corresponde al del token).
 export const editarPerfilAdmin = async (

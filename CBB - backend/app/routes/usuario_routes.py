@@ -26,6 +26,7 @@ from app.controllers.usuario_controller import (
     desactivar_cliente,
     reactivar_usuario,
     promover_a_especialista,
+    revertir_a_cliente,
 )
 
 from app.models.usuario import Usuario
@@ -576,6 +577,37 @@ def promover_cliente_a_especialista(
         db.rollback()
         return response_error(
             mensaje="No se pudo promover al cliente",
+            error=str(error),
+            code=500
+        )
+
+
+# =========================================================
+# REVERTIR ESPECIALISTA A CLIENTE (solo admin)
+# =========================================================
+
+@router.patch(
+    "/especialistas/{id_usuario}/revertir-cliente",
+    dependencies=[Depends(requerir_roles("admin"))],
+)
+def revertir_especialista_a_cliente(
+    id_usuario: str,
+    db: Session = Depends(get_db),
+):
+    try:
+        cliente = revertir_a_cliente(db, id_usuario)
+        return response_success(
+            mensaje="El especialista ahora es cliente",
+            data=UsuarioOut.model_validate(cliente).model_dump(),
+            code=200
+        )
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "REVERSION_ESPECIALISTA_FAILED")
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="No se pudo revertir al especialista",
             error=str(error),
             code=500
         )

@@ -273,19 +273,14 @@ def desactivar_cliente(db: Session, id_usuario: str) -> Usuario:
     return _desactivar_usuario(db, id_usuario, "cliente")
 
 
-def _desactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
-    usuario = _obtener_con_rol(db, id_usuario, rol)
-
-    if getattr(usuario, "activo", True) is False:
-        raise Conflicto(f"El {rol} ya está desactivado")
-
+def _citas_futuras_activas(db: Session, id_usuario: str, rol: str) -> int:
     filtro_citas = (
         (Agenda.id_cliente == id_usuario)
         if rol == "cliente"
         else (Disponibilidad.id_especialista == id_usuario)
     )
 
-    citas_futuras = (
+    return (
         db.query(func.count(func.distinct(Agenda.id_agenda)))
         .select_from(Agenda)
         .join(Detalle, Detalle.id_agenda == Agenda.id_agenda)
@@ -305,6 +300,15 @@ def _desactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
         )
         .scalar()
     )
+
+
+def _desactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
+    usuario = _obtener_con_rol(db, id_usuario, rol)
+
+    if getattr(usuario, "activo", True) is False:
+        raise Conflicto(f"El {rol} ya está desactivado")
+
+    citas_futuras = _citas_futuras_activas(db, id_usuario, rol)
 
     if citas_futuras:
         raise Conflicto(
@@ -338,3 +342,54 @@ def promover_a_especialista(db: Session, id_usuario: str) -> Usuario:
     db.commit()
     db.refresh(cliente)
     return cliente
+
+
+# =========================================================
+# REVERTIR ESPECIALISTA A CLIENTE (solo admin)
+# =========================================================
+# Es el camino inverso de la promoción. Se bloquea si el especialista tiene
+# citas futuras activas para no dejar citas sin profesional. Los horarios
+# futuros que nunca se usaron se liberan; los que tienen citas pasadas se
+# conservan para no romper el historial de detalles y facturas.
+
+def revertir_a_cliente(db: Session, id_usuario: str) -> Usuario:
+    especialista = _obtener_con_rol(db, id_usuario, "especialista")
+
+    citas_futuras = _citas_futuras_activas(db, id_usuario, "especialista")
+    if citas_futuras:
+        raise Conflicto(
+            f"El especialista tiene {citas_futuras} cita(s) futura(s) pendientes o "
+            "aceptadas. Cancélalas antes de revertir el rol a cliente"
+        )
+
+    con_detalle = (
+        db.query(Detalle.id_detalle)
+        .join(
+            ServicioDisponibilidad,
+            ServicioDisponibilidad.id_servicio_disponibilidad
+            == Detalle.id_servicio_disponibilidad,
+        )
+        .filter(
+            ServicioDisponibilidad.id_disponibilidad
+            == Disponibilidad.id_disponibilidad
+        )
+        .exists()
+    )
+
+    bloques = (
+        db.query(Disponibilidad)
+        .filter(
+            Disponibilidad.id_especialista == id_usuario,
+            Disponibilidad.fecha_disponibilidad >= date.today(),
+            ~con_detalle,
+        )
+        .all()
+    )
+
+    for bloque in bloques:
+        db.delete(bloque)
+
+    especialista.rol_usuario = "cliente"
+    db.commit()
+    db.refresh(especialista)
+    return especialista

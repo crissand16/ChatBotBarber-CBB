@@ -20,6 +20,7 @@ import {
   editarEspecialista,
   editarPerfilCliente,
   promoverClienteAEspecialista,
+  revertirEspecialistaACliente,
   desactivarEspecialista,
   desactivarCliente,
   reactivarEspecialista,
@@ -48,6 +49,8 @@ const ROL_A_CLASE: Record<string, string> = {
   admin: 'badge-cancelada',
 };
 
+type CambioRol = 'promover' | 'revertir' | null;
+
 function Equipo() {
   const [filtro, setFiltro] = useState<FiltroRolUsuario>('todos');
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -58,7 +61,7 @@ function Equipo() {
   const [formulario, setFormulario] = useState<PerfilFormState>(FORMULARIO_PERFIL_VACIO);
   const [errorFormulario, setErrorFormulario] = useState<string>('');
   const [guardando, setGuardando] = useState<boolean>(false);
-  const [promoverEspecialista, setPromoverEspecialista] = useState<boolean>(false);
+  const [cambioRol, setCambioRol] = useState<CambioRol>(null);
 
   const [mensaje, setMensaje] = useState<MensajeAccion | null>(null);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
@@ -98,7 +101,7 @@ function Equipo() {
   const iniciarEdicion = (usuario: Usuario) => {
     setEditando(usuario);
     setFormulario(aFormularioPerfil(usuario));
-    setPromoverEspecialista(false);
+    setCambioRol(null);
     setErrorFormulario('');
     setMensaje(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -107,7 +110,7 @@ function Equipo() {
   const cancelarEdicion = () => {
     setEditando(null);
     setFormulario(FORMULARIO_PERFIL_VACIO);
-    setPromoverEspecialista(false);
+    setCambioRol(null);
     setErrorFormulario('');
   };
 
@@ -129,24 +132,30 @@ function Equipo() {
 
     const rol = editando.rol_usuario;
     const nombre = `${editando.nombres_usuario} ${editando.apellidos_usuario}`.trim();
-    const promover = rol === 'cliente' && promoverEspecialista;
+    const cambio = cambioRol;
     setGuardando(true);
     try {
       if (rol === 'cliente') {
         await editarPerfilCliente(editando.id_usuario, aPayloadPerfil(formulario));
-        if (promover) {
+        if (cambio === 'promover') {
           await promoverClienteAEspecialista(editando.id_usuario);
         }
       } else {
         await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
+        if (cambio === 'revertir') {
+          await revertirEspecialistaACliente(editando.id_usuario);
+        }
       }
       cancelarEdicion();
-      setMensaje({
-        tono: 'exito',
-        texto: promover
-          ? `${nombre} ahora es especialista. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de especialista.`
-          : `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.`,
-      });
+
+      let texto = `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.`;
+      if (cambio === 'promover') {
+        texto = `${nombre} ahora es especialista. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de especialista.`;
+      } else if (cambio === 'revertir') {
+        texto = `${nombre} ahora es cliente. Sus permisos ya están actualizados; deberá volver a iniciar sesión para ver el menú de cliente.`;
+      }
+
+      setMensaje({ tono: 'exito', texto });
       await cargarUsuarios();
     } catch (err) {
       setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar la persona.'));
@@ -207,6 +216,12 @@ function Equipo() {
       setProcesandoId(null);
     }
   };
+
+  const esCliente = editando?.rol_usuario === 'cliente';
+  const esEspecialista = editando?.rol_usuario === 'especialista';
+  const cambioSeleccionado =
+    (esCliente && cambioRol === 'promover') ||
+    (esEspecialista && cambioRol === 'revertir');
 
   return (
     <Layout>
@@ -271,21 +286,64 @@ function Equipo() {
             </div>
           </div>
 
-          {editando.rol_usuario === 'cliente' && (
-            <div className="form-group">
-              <label>
+          {(esCliente || esEspecialista) && (
+            <div
+              className={
+                styles.cambioRol +
+                (esEspecialista ? ' ' + styles.cambioRolRevertir : '')
+              }
+            >
+              <div className={styles.cambioRolEncabezado}>
+                <span className={styles.cambioRolIcono} aria-hidden="true">
+                  {esCliente ? '★' : '↩'}
+                </span>
+                <div>
+                  <h4 className={styles.cambioRolTitulo}>
+                    {esCliente ? 'Promover a especialista' : 'Volver a cliente'}
+                  </h4>
+                  <p className={styles.cambioRolTexto}>
+                    {esCliente
+                      ? 'Concede el rol de especialista para que pueda atender citas y cargar su disponibilidad.'
+                      : 'Quita el rol de especialista. La persona deja de aparecer en la agenda como profesional.'}
+                  </p>
+                </div>
+              </div>
+
+              <label
+                className={
+                  styles.cambioRolOpcion +
+                  (cambioSeleccionado ? ' ' + styles.cambioRolOpcionActiva : '')
+                }
+              >
                 <input
                   type="checkbox"
-                  checked={promoverEspecialista}
-                  onChange={(e) => setPromoverEspecialista(e.target.checked)}
+                  className={styles.cambioRolInput}
+                  aria-describedby="cambio-rol-nota"
+                  checked={cambioSeleccionado}
+                  onChange={(e) =>
+                    setCambioRol(
+                      e.target.checked
+                        ? esCliente
+                          ? 'promover'
+                          : 'revertir'
+                        : null
+                    )
+                  }
                   disabled={guardando}
                 />
-                {' '}Promover a especialista
+                <span className={styles.cambioRolSwitch} aria-hidden="true" />
+                <span className={styles.cambioRolEtiqueta}>
+                  {esCliente
+                    ? 'Sí, conceder rol de especialista'
+                    : 'Sí, revertir a cliente'}
+                </span>
               </label>
-              <small>
-                El rol y los permisos se actualizan al guardar. La persona debe
-                volver a iniciar sesión para ver el menú de especialista.
-              </small>
+
+              <p id="cambio-rol-nota" className={styles.cambioRolNota}>
+                {esCliente
+                  ? 'El cambio se aplica al guardar. La persona debe volver a iniciar sesión para ver el menú de especialista.'
+                  : 'Si tiene citas futuras pendientes o aceptadas, el cambio se bloqueará. Se liberarán sus horarios futuros sin citas; el historial y las facturas se conservan.'}
+              </p>
             </div>
           )}
 
