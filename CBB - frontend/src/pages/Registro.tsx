@@ -2,6 +2,18 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { FormEvent } from 'react';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Phone,
+  IdCard,
+  ArrowLeft,
+} from "lucide-react";
+
 import type { RegistroForm } from '../interfaces/RegistroForm';
 import {
   validarCorreo,
@@ -122,7 +134,7 @@ function Registro() {
       <section className={`${styles.authCard} ${styles.registroCard}`}>
         <div className={styles.registroTopBar}>
           <Link to="/login" className={styles.backLink}>
-            ← Volver
+            <ArrowLeft size={21} color="#007AFC" strokeWidth={1.8} />
           </Link>
           <Logo size={42} />
         </div>
@@ -140,7 +152,7 @@ function Registro() {
               <label htmlFor="nombres">Nombres</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputIcon} aria-hidden="true">
-                  👤
+                  <UserRound size={21} color="#007AFC" strokeWidth={1.8}/>
                 </span>
                 <input
                   type="text"
@@ -157,7 +169,7 @@ function Registro() {
               <label htmlFor="apellidos">Apellidos</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputIcon} aria-hidden="true">
-                  👤
+                  <UserRound size={21} color="#007AFC" strokeWidth={1.8}/>
                 </span>
                 <input
                   type="text"
@@ -175,7 +187,7 @@ function Registro() {
             <label htmlFor="documento">Número de documento</label>
             <div className={styles.inputWrapper}>
               <span className={styles.inputIcon} aria-hidden="true">
-                🆔
+                <IdCard size={23} color="#007AFC" strokeWidth={1.8}/>
               </span>
               <input
                 type="text"
@@ -192,7 +204,7 @@ function Registro() {
             <label htmlFor="correo">Correo electrónico</label>
             <div className={styles.inputWrapper}>
               <span className={styles.inputIcon} aria-hidden="true">
-                ✉️
+                <Mail size={21} color="#007AFC" strokeWidth={1.8}/>
               </span>
               <input
                 type="email"
@@ -210,7 +222,7 @@ function Registro() {
               <label htmlFor="telefono">Teléfono</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputIcon} aria-hidden="true">
-                  📞
+                  <Phone size={21} color="#007AFC" strokeWidth={1.8}/>
                 </span>
                 <input
                   type="tel"
@@ -239,7 +251,7 @@ function Registro() {
               <label htmlFor="password">Contraseña</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputIcon} aria-hidden="true">
-                  🔒
+                  <Lock size={21} color="#007AFC" strokeWidth={1.8}/>
                 </span>
                 <input
                   type={mostrarPassword ? 'text' : 'password'}
@@ -256,7 +268,7 @@ function Registro() {
               <label htmlFor="confirmarPassword">Confirmar contraseña</label>
               <div className={styles.inputWrapper}>
                 <span className={styles.inputIcon} aria-hidden="true">
-                  🔒
+                  <LockKeyhole size={21} color="#007AFC" strokeWidth={1.8}/>
                 </span>
                 <input
                   type={mostrarPassword ? 'text' : 'password'}
@@ -276,7 +288,11 @@ function Registro() {
               className={styles.toggleAllBtn}
               onClick={() => setMostrarPassword((v) => !v)}
             >
-              {mostrarPassword ? 'Ocultar contraseñas 🙈' : 'Mostrar contraseñas 👁️'}
+              {mostrarPassword ? (
+                  <Eye size={21} color="#007AFC" strokeWidth={1.8} />
+                ) : (
+                  <EyeOff size={21} color="#007AFC" strokeWidth={1.8} />
+                )}
             </button>
           </div>
 

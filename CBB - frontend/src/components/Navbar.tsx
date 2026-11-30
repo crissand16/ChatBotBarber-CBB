@@ -3,6 +3,23 @@ import type { NavbarProps } from '../interfaces/NavbarInter';
 import Logo from './Logo';
 import styles from './Navbar.module.css';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Phone,
+  IdCard,
+  ArrowLeft,
+  House,
+  Bot,
+  Calendar,
+  Scissors,
+  Clock
+} from "lucide-react";
+
 // Barra superior que SOLO se muestra en pantallas angostas (ver
 // @media max-width: 640px en Navbar.module.css). Contiene el botón hamburguesa
 // que abre/cierra el Sidebar como un panel deslizante y acceso directo a perfil.
@@ -29,7 +46,7 @@ function Navbar({ menuAbierto, alAlternarMenu }: NavbarProps) {
       </div>
 
       <Link to="/perfil" className={styles.profileLink} aria-label="Ir a Mi Perfil">
-        👤
+        <UserRound size={28} color="#007AFC" strokeWidth={1.8} />
       </Link>
     </header>
   );

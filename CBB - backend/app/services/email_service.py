@@ -12,6 +12,14 @@ from app.config.settings import (
     SMTP_USE_TLS,
 )
 
+LOGO_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "CBB - frontend"
+    / "src"
+    / "assets"
+    / "logo.svg"
+)
+
 
 def _construir_html_otp(
     nombre_usuario: str,
@@ -19,58 +27,186 @@ def _construir_html_otp(
     minutos_vencimiento: int = 5,
     logo_src: str | None = None,
 ) -> str:
-    nombre_usuario = nombre_usuario.strip() if nombre_usuario else "Cliente"
+    from html import escape
 
+    nombre_usuario = escape(
+        nombre_usuario.strip() if nombre_usuario else "Cliente"
+    )
+    codigo = escape(str(codigo).strip())
+
+    logo_html = ""
+
+    if logo_src:
+        logo_html = f"""
+        <tr>
+            <td align="center" style="padding-bottom:18px;">
+                <img src="{escape(logo_src, quote=True)}"
+                     alt="Logo ChatBotBarber"
+                     width="100"
+                     style="
+                        display:block;
+                        width:100px;
+                        max-width:100%;
+                        height:auto;
+                        border:0;
+                     ">
+            </td>
+        </tr>
+        """
 
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <title>Código de verificación - ChatBotBarber</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación ChatBotBarber</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #070d19; font-family: Arial, Helvetica, sans-serif; color: #f8fafc;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #070d19; padding: 36px 16px;">
+
+<body style="
+    margin:0;
+    padding:0;
+    background-color:#070d19;
+    font-family:Arial,Helvetica,sans-serif;
+    color:#f8fafc;
+">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       border="0"
+       style="background-color:#070d19;padding:35px 12px;">
+
     <tr>
-      <td align="center">
-        <!-- Tarjeta principal -->
-        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px; background-color: #111827; border-radius: 16px; padding: 36px 28px; border: 1px solid #1f2937;">
-          <tr>
-            <td style="text-align: center;">
+        <td align="center">
 
-              <!-- Título de marca -->
-              <div style="font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px;">
-                <span style="color: #3b82f6; margin-top: 10px; margin-bottom: 10px; padding-top: 10px; padding-bottom: 10px;">ChatBotBarber</span>
-              </div>
+            <table width="100%" cellpadding="0" cellspacing="0"
+                   border="0"
+                   style="
+                       max-width:480px;
+                       background-color:#111827;
+                       border:1px solid #1f2937;
+                       border-radius:18px;
+                   ">
 
-              <!-- Saludo personalizado -->
-              <h2 style="margin: 0 0 10px; color: #ffffff; font-size: 20px; font-weight: 700;">
-                ¡Hola querido {nombre_usuario}!
-              </h2>
-              <p style="margin: 0 0 24px; color: #94a3b8; font-size: 14px; line-height: 1.6;">
-                Recibimos una solicitud para verificar tu cuenta. Ingresa el siguiente código de seguridad antes que expire en <strong style="color: #FA0707;">{minutos_vencimiento} minutos</strong>:
-              </p>
+                <tr>
+                    <td align="center" style="padding:35px 25px;">
 
-              <!-- Caja del código OTP -->
-              <div style="display: inline-block; background-color: #0b1324; color: #60a5fa; font-size: 32px; font-weight: 700; letter-spacing: 8px; padding: 16px 28px; border-radius: 12px; border: 1px solid #2563eb; margin-bottom: 24px;">
-                {codigo}
-              </div>
+                        {logo_html}
 
-              <!-- Aviso extra -->
-              <div style="background-color: #0f172a; border-radius: 10px; padding: 14px 16px; border: 1px solid #1e293b; margin-bottom: 20px; text-align: left;">
-                <p style="margin: 0; color: #94a3b8; font-size: 12px; line-height: 1.5;">
-                  <strong style="color: #cbd5e1;">Consejo de seguridad:</strong> Si tú no iniciaste este proceso, ignora este correo. Nunca compartas este código con nadie.
-                </p>
-              </div>
+                        <h1 style="
+                            margin:0;
+                            color:#ffffff;
+                            font-size:28px;
+                            font-weight:700;
+                            letter-spacing:-1px;
+                        ">ChatBot<span style="color:#3b82f6;">Barber</span>
+                        </h1>
 
-              <p style="margin: 0; color: #64748b; font-size: 12px; line-height: 1.5;">
-                © ChatBotBarber · Tu estilo, nuestra pasión
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
+                        <p style="
+                            margin:7px 0 30px;
+                            color:#3b82f6;
+                            font-size:15px;
+                        ">
+                            Tu estilo, nuestra pasión
+                        </p>
+
+                        <h2 style="
+                            margin:0 0 14px;
+                            color:#ffffff;
+                            font-size:23px;
+                            font-weight:700;
+                        ">
+                            ¡Hola, {nombre_usuario}!
+                        </h2>
+
+                        <p style="
+                            margin:0 0 25px;
+                            color:#cbd5e1;
+                            font-size:16px;
+                            line-height:1.7;
+                        ">
+                            Recibimos una solicitud para verificar tu cuenta.
+                            Ingresa el siguiente código de seguridad:
+                        </p>
+
+                        <!-- Código OTP en un único recuadro -->
+                        <table align="center" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="margin:0 auto 25px;">
+                            <tr>
+                                <td align="center"
+                                    style="
+                                        background-color:#0b1324;
+                                        border:1px solid #3b82f6;
+                                        border-radius:12px;
+                                        padding:17px 22px;
+                                    ">
+                                    <span style="
+                                        color:#60a5fa;
+                                        font-family:Arial,Helvetica,sans-serif;
+                                        font-size:40px;
+                                        font-weight:700;
+                                        letter-spacing:12px;
+                                        white-space:nowrap;
+                                    ">{codigo}</span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="
+                            margin:0 0 25px;
+                            color:#cbd5e1;
+                            font-size:15px;
+                            line-height:1.7;
+                        ">
+                            Este código vence en
+                            <strong style="color:#60a5fa;">
+                                {minutos_vencimiento} minutos
+                            </strong>.
+                        </p>
+
+                        <!-- Aviso de seguridad -->
+                        <table width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="
+                                   background-color:#0b1324;
+                                   border:1px solid #1e293b;
+                                   border-radius:10px;
+                               ">
+                            <tr>
+                                <td style="padding:16px;text-align:left;">
+                                    <p style="
+                                        margin:0;
+                                        color:#cbd5e1;
+                                        font-size:14px;
+                                        line-height:1.7;
+                                    ">
+                                        <strong style="color:#60a5fa;">
+                                            Consejo de seguridad
+                                        </strong>
+                                        <br>
+                                        Si no solicitaste este código,
+                                        ignora este correo. Nunca compartas
+                                        tu código de verificación con nadie.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="
+                            margin:28px 0 0;
+                            color:#64748b;
+                            font-size:13px;
+                        ">
+                            © ChatBotBarber · Tu estilo, nuestra pasión
+                        </p>
+
+                    </td>
+                </tr>
+            </table>
+
+        </td>
     </tr>
-  </table>
+</table>
+
 </body>
 </html>"""
 
@@ -202,9 +338,14 @@ font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">
                 border-radius:16px;border:1px solid #1f2937;">
                     <tr>
                         <td align="center">
-                            <h1 style="color:#3b82f6;">
-                                ChatBotBarber
-                            </h1>
+                            <h1 style="
+                                                        margin:0;
+                                                        color:#ffffff;
+                                                        font-size:28px;
+                                                        font-weight:700;
+                                                        letter-spacing:-1px;
+                                                    ">ChatBot<span style="color:#3b82f6;">Barber</span>
+                                                    </h1>
 
                             <h2 style="color:#ffffff;">
                                 {titulo}

@@ -4,6 +4,25 @@ import Logo from './Logo';
 import type { SidebarProps } from '../interfaces/SidebarInter';
 import styles from './Sidebar.module.css';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Phone,
+  IdCard,
+  ArrowLeft,
+  House,
+  Bot,
+  Calendar,
+  Scissors,
+  Clock,
+  MailQuestionMark,
+  LogOut
+} from "lucide-react";
+
 const ROL_ETIQUETA: Record<string, string> = {
   cliente: 'Cliente',
   especialista: 'Especialista',
@@ -52,39 +71,47 @@ function Sidebar({ abierto, onCerrar }: SidebarProps) {
 
         <nav className={styles.sidebarMenu} onClick={onCerrar}>
           <NavLink to="/inicio" className={claseEnlace}>
-            🏠 <span>Inicio</span>
+            <House size={30} color="#007AFC" strokeWidth={1.8} />
+            <span>Inicio</span>
           </NavLink>
 
           <NavLink to="/chat" className={claseEnlace}>
-            🤖 <span>ChatBot</span>
+            <Bot size={26} color="#007AFC" strokeWidth={1.8} />
+            <span>ChatBot</span>
           </NavLink>
 
           <NavLink to="/citas" className={claseEnlace}>
-            📅 <span>Citas</span>
+            <Calendar size={24} color="#007AFC" strokeWidth={1.8} />
+            <span>Citas</span>
           </NavLink>
 
           <NavLink to="/servicios" className={claseEnlace}>
-            ✂️ <span>Servicios</span>
+            <Scissors size={24} color="#007AFC" strokeWidth={1.8} />
+            <span>Servicios</span>
           </NavLink>
 
           {usuario?.rol === 'admin' && (
             <NavLink to="/usuarios" className={claseEnlace}>
-              👥 <span>Equipo</span>
+              <UserRound size={24} color="#007AFC" strokeWidth={1.8} />
+              <span>Equipo</span>
             </NavLink>
           )}
 
           {usuario?.rol === 'admin' && (
             <NavLink to="/reportes" className={claseEnlace}>
-              📊 <span>Reportes</span>
+              <Clock size={24} color="#007AFC" strokeWidth={1.8} />
+              <span>Reportes</span>
             </NavLink>
           )}
 
           <NavLink to="/perfil" className={claseEnlace}>
-            👤 <span>Perfil</span>
+            <UserRound size={24} color="#007AFC" strokeWidth={1.8} />
+            <span>Perfil</span>
           </NavLink>
 
           <NavLink to="/contacto" className={claseEnlace}>
-            📬 <span>Contacto/buzón</span>
+            <MailQuestionMark size={24} color="#007AFC" strokeWidth={1.8} />
+            <span>Contacto/buzón</span>
           </NavLink>
         </nav>
 
@@ -94,7 +121,8 @@ function Sidebar({ abierto, onCerrar }: SidebarProps) {
             className={styles.sidebarLogout}
             onClick={manejarCerrarSesion}
           >
-            🚪 <span>Cerrar sesión</span>
+            <LogOut size={24} color="#fc0000" strokeWidth={1.8} />
+            <span>Cerrar sesión</span>
           </button>
         </div>
       </aside>

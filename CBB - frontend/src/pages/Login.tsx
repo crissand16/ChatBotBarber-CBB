@@ -2,6 +2,14 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { FormEvent } from 'react';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+} from "lucide-react";
+
+
 import type { LoginForm } from '../interfaces/LoginForm';
 import type {
   RespuestaLogin,
@@ -103,7 +111,7 @@ function Login() {
             <label htmlFor="correo">Correo electrónico</label>
             <div className={styles.inputWrapper}>
               <span className={styles.inputIcon} aria-hidden="true">
-                ✉️
+                <UserRound size={21} color="#007AFC" strokeWidth={1.8}/>
               </span>
               <input
                 type="email"
@@ -121,7 +129,7 @@ function Login() {
             <label htmlFor="password">Contraseña</label>
             <div className={styles.inputWrapper}>
               <span className={styles.inputIcon} aria-hidden="true">
-                🔒
+                <Lock size={20} color="#007AFC" strokeWidth={1.8}/>
               </span>
               <input
                 type={mostrarPassword ? 'text' : 'password'}
@@ -138,7 +146,11 @@ function Login() {
                 onClick={() => setMostrarPassword((v) => !v)}
                 aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
               >
-                {mostrarPassword ? '👁️' : '🙈'}
+                {mostrarPassword ? (
+                  <Eye size={21} color="#007AFC" strokeWidth={1.8} />
+                ) : (
+                  <EyeOff size={21} color="#007AFC" strokeWidth={1.8} />
+                )}
               </button>
             </div>
           </div>

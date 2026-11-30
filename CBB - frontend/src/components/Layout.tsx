@@ -6,6 +6,23 @@ import Sidebar from './Sidebar';
 import type { LayoutProps } from '../interfaces/LayoutInter';
 import styles from './Layout.module.css';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Phone,
+  IdCard,
+  ArrowLeft,
+  House,
+  Bot,
+  Calendar,
+  Scissors,
+  Clock
+} from "lucide-react";
+
 function Layout({ children }: LayoutProps) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { pathname } = useLocation();
@@ -35,19 +52,19 @@ function Layout({ children }: LayoutProps) {
 
       <nav className={styles.bottomNavMobile} aria-label="Navegación móvil inferior">
         <NavLink to="/inicio" className={claseNavInferior}>
-          <span className={styles.bottomNavIcon}>🏠</span>
+          <span className={styles.bottomNavIcon}><House size={28} color="#007AFC" strokeWidth={1.8} /></span>
           <span>Inicio</span>
         </NavLink>
         <NavLink to="/citas" className={claseNavInferior}>
-          <span className={styles.bottomNavIcon}>📅</span>
+          <span className={styles.bottomNavIcon}><Calendar size={28} color="#007AFC" strokeWidth={1.8} /></span>
           <span>Mis Citas</span>
         </NavLink>
         <NavLink to="/servicios" className={claseNavInferior}>
-          <span className={styles.bottomNavIcon}>✂️</span>
+          <span className={styles.bottomNavIcon}><Scissors size={28} color="#007AFC" strokeWidth={1.8} /></span>
           <span>Servicios</span>
         </NavLink>
         <NavLink to="/perfil" className={claseNavInferior}>
-          <span className={styles.bottomNavIcon}>👤</span>
+          <span className={styles.bottomNavIcon}><UserRound size={28} color="#007AFC" strokeWidth={1.8} /></span>
           <span>Perfil</span>
         </NavLink>
       </nav>

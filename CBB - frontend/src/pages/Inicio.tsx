@@ -8,24 +8,41 @@ import { obtenerServicios } from '../services/servicioService';
 import { useAuth } from '../context/AuthContext';
 import styles from './Inicio.module.css';
 
+import {
+  Eye,
+  UserRound,
+  Lock,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Phone,
+  IdCard,
+  ArrowLeft,
+  House,
+  Bot,
+  Calendar,
+  Scissors,
+  Clock
+} from "lucide-react";
+
 const PASOS_BIENVENIDA = [
   {
-    emoji: '✂️',
+    emoji: <Scissors size={28} color="#007AFC" strokeWidth={1.8} />,
     titulo: 'Explora nuestros servicios',
     texto: 'Revisa precios y duración de cada corte o tratamiento antes de reservar.',
   },
   {
-    emoji: '📅',
+    emoji: <Calendar size={28} color="#007AFC" strokeWidth={1.8} />,
     titulo: 'Agenda tu cita',
     texto: 'Elige el especialista y el horario que mejor se ajuste a tu día.',
   },
   {
-    emoji: '🤖',
+    emoji: <Bot size={28} color="#007AFC" strokeWidth={1.8} />,
     titulo: 'Resuelve dudas con el ChatBot',
     texto: '¿Tienes preguntas rápidas? Nuestro asistente virtual te ayuda al instante.',
   },
   {
-    emoji: '👤',
+    emoji: <UserRound size={28} color="#007AFC" strokeWidth={1.8} />,
     titulo: 'Administra tu perfil',
     texto: 'Mantén actualizados tus datos de contacto en cualquier momento.',
   },
@@ -79,7 +96,7 @@ function Inicio() {
               onClick={() => navigate('/citas/nueva')}
               className={styles.heroPrimaryCta}
             >
-              📅 Agendar Cita ➔
+              <Calendar size={23} strokeWidth={1.8} /> Agendar Cita ➔
             </Button>
           )}
           <Button
@@ -109,7 +126,7 @@ function Inicio() {
         >
           <div className={styles.destacadoLeft}>
             <div className={styles.destacadoIcon} aria-hidden="true">
-              ✂️
+              <Scissors size={28} color="#007AFC" strokeWidth={1.8} />
             </div>
             <div>
               <h4 className={styles.destacadoTitle}>
@@ -120,7 +137,7 @@ function Inicio() {
                   ${(servicioDestacado?.precio_servicio ?? 25000).toLocaleString('es-CO')}
                 </span>
                 <span className={styles.destacadoDuration}>
-                  ⏱️ {servicioDestacado?.duracion_minutos_servicio ?? 30} min
+                  <Clock size={15} color="#f00606" strokeWidth={1.8} /> {servicioDestacado?.duracion_minutos_servicio ?? 30} min
                 </span>
               </div>
             </div>
