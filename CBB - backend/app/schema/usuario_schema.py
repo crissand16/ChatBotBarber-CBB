@@ -1,36 +1,36 @@
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional
 from datetime import date, datetime
 
 
 class LoginRequest(BaseModel):
-
-    correo_usuario: str
-
+    correo_usuario: EmailStr
     contrasena_usuario: str
 
 
 class UsuarioCreate(BaseModel):
-    id_usuario: str = Field(..., min_length=1)
-    nombres_usuario: str = Field, field_validator
-    apellidos_usuario: str = Field, field_validator
+    id_usuario: str = Field(..., min_length=1, max_length=10)
+    nombres_usuario: str = Field(..., min_length=1, max_length=40)
+    apellidos_usuario: str = Field(..., min_length=1, max_length=40)
     correo_usuario: EmailStr
-    contrasena_usuario: str = Field, field_validator
+    contrasena_usuario: str = Field(..., min_length=8)
     fecha_nacimiento_usuario: date
-    telefono_usuario: str = Field, field_validator
+    telefono_usuario: str = Field(..., max_length=20)
     rol_usuario: Optional[str] = "cliente"
 
-    @field_validator('contrasena_usuario')
+    @field_validator("contrasena_usuario")
     @classmethod
-    def truncar_password(cls, v: str) -> str:
-        # Trunca automáticamente la contraseña a 72 caracteres por límite de bcrypt
-        return v[:72]
+    def validar_contrasena(cls, v: str) -> str:
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("La contraseña no puede superar 72 bytes")
+        return v
 
 
 class UsuarioUpdate(BaseModel):
     nombres_usuario: Optional[str] = None
     apellidos_usuario: Optional[str] = None
-    correo_usuario: Optional[str] = None
+    correo_usuario: Optional[EmailStr] = None
     contrasena_usuario: Optional[str] = None
     fecha_nacimiento_usuario: Optional[date] = None
     telefono_usuario: Optional[str] = None
@@ -38,11 +38,6 @@ class UsuarioUpdate(BaseModel):
 
 
 class UsuarioPerfilUpdate(BaseModel):
-    """Campos que un especialista o cliente puede editar de su perfil.
-
-    No incluye rol, id ni contraseña: esos cambios no se permiten desde
-    el perfil.
-    """
     nombres_usuario: Optional[str] = None
     apellidos_usuario: Optional[str] = None
     correo_usuario: Optional[EmailStr] = None
@@ -59,6 +54,8 @@ class UsuarioOut(BaseModel):
     telefono_usuario: str
     rol_usuario: str
     fecha_registro_usuario: datetime
+    email_verificado: bool
+    activo: bool = True
 
     class Config:
         from_attributes = True

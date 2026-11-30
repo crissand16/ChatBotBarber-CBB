@@ -10,6 +10,7 @@
 
 CREATE TABLE usuario (
     id_usuario VARCHAR(10) PRIMARY KEY,
+    tipo_documento_usuario VARCHAR(10),
     nombres_usuario VARCHAR(40) NOT NULL,
     apellidos_usuario VARCHAR(40) NOT NULL,
     correo_usuario VARCHAR(60) NOT NULL UNIQUE,
@@ -18,6 +19,8 @@ CREATE TABLE usuario (
     telefono_usuario VARCHAR(20) NOT NULL,
     rol_usuario VARCHAR(20) NOT NULL DEFAULT 'cliente',
     fecha_registro_usuario TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    email_verificado BOOLEAN NOT NULL DEFAULT FALSE,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
 
     CONSTRAINT chk_usuario_tipo_documento
         CHECK (
@@ -135,8 +138,7 @@ CREATE TABLE agenda (
             estado_agenda IN (
                 'pendiente',
                 'aceptada',
-                'confirmada', 
-                'cancelada', 
+                'cancelada',
                 'completada',
                 'rechazada'
             )
@@ -219,6 +221,27 @@ CREATE TABLE Factura (
             )
         )
 );
+
+-- =========================================================
+-- TABLA: verificaciones_email (códigos OTP de registro y login)
+-- Debe coincidir con app/models/verificacion_email.py
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS verificaciones_email (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    codigo_hash VARCHAR(255) NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    expiracion TIMESTAMP NOT NULL,
+    intentos INTEGER NOT NULL DEFAULT 0,
+    verificado BOOLEAN NOT NULL DEFAULT FALSE,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- Datos temporales del registro hasta que se verifica el correo
+    datos_registro JSONB
+);
+
+CREATE INDEX IF NOT EXISTS idx_verificaciones_email_email
+    ON verificaciones_email (email);
 
 -- =========================================================
 -- FIN DEL SCRIPT

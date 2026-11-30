@@ -7,10 +7,9 @@ from pydantic import BaseModel, Field
 
 
 class FacturaCreate(BaseModel):
+    # Los importes se calculan en el servidor desde el precio de la agenda;
+    # el cliente solo elige la cita y el método de pago.
     id_agenda: int
-    subtotal_factura: float = Field(..., ge=0)
-    iva_factura: float = Field(..., ge=0)
-    total_factura: float = Field(..., ge=0)
     metodo_pago_factura: Optional[str] = Field(
         default="efectivo",
         description="Valores permitidos: efectivo, transferencia"

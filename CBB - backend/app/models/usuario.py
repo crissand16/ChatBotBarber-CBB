@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, TIMESTAMP, Date, CheckConstraint
+from sqlalchemy import Column, String, TIMESTAMP, Date, CheckConstraint, Boolean, true
 from sqlalchemy.orm import relationship
 from app.config.database import Base
 
@@ -11,6 +11,10 @@ class Usuario(Base):
         String(10),
         primary_key=True
     )
+
+    # Debe existir porque chk_usuario_tipo_documento la referencia; el esquema
+    # de Supabase ya la tiene (ver bootstrap_supabase.py).
+    tipo_documento_usuario = Column(String(10))
 
     nombres_usuario = Column(
         String(40),
@@ -51,14 +55,20 @@ class Usuario(Base):
         TIMESTAMP,
         nullable=False
     )
-
-    # # Desactivación lógica: un usuario inactivo no puede iniciar sesión
-    # # ni recibir nuevas citas, pero conserva su historial.
-    # activo = Column(
-    #     Boolean,
-    #     nullable=False,
-    #     server_default=true()
-    # )
+    email_verificado = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false"
+)
+    # Desactivación lógica: un usuario inactivo no puede iniciar sesión
+    # ni recibir nuevas citas, pero conserva su historial.
+    activo = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true()
+    )
 
     __table_args__ = (
         CheckConstraint(

@@ -11,9 +11,43 @@ from app.models.disponibilidad import Disponibilidad
 from app.models.servicio_disponibilidad import ServicioDisponibilidad
 from app.models.usuario import Usuario
 from app.utils.errores import Conflicto, NoEncontrado
+from app.utils.seguridad import crear_token
 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def preparar_datos_registro(datos: dict) -> dict:
+    """
+    Prepara los datos de un usuario antes de verificar su correo.
+    No crea el usuario en la base de datos.
+    """
+
+    datos_preparados = datos.copy()
+
+    # Normalizar correo
+    datos_preparados["correo_usuario"] = (
+        datos_preparados["correo_usuario"].strip().lower()
+    )
+
+    # Proteger la contraseña antes de almacenarla temporalmente
+    contrasena_plana = datos_preparados["contrasena_usuario"]
+    datos_preparados["contrasena_usuario"] = pwd_context.hash(
+        contrasena_plana
+    )
+
+    # Convertir la fecha a texto para almacenarla en JSONB
+    fecha_nacimiento = datos_preparados["fecha_nacimiento_usuario"]
+
+    if isinstance(fecha_nacimiento, date):
+        datos_preparados["fecha_nacimiento_usuario"] = (
+            fecha_nacimiento.isoformat()
+        )
+
+    # El rol de registro público siempre será cliente
+    datos_preparados["rol_usuario"] = "cliente"
+
+    return datos_preparados
 
 
 # =========================================================
@@ -145,6 +179,7 @@ def verificar_contrasena(db: Session, usuario: Usuario, contrasena_plana: str) -
 # LOGIN SIMPLE
 # =========================================================
 
+
 def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
     usuario = (
         db.query(Usuario)
@@ -158,13 +193,18 @@ def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
     if not verificar_contrasena(db, usuario, contrasena_usuario):
         return None
 
+    # Un usuario dado de baja (borrado lógico) conserva su historial, pero
+    # no puede seguir entrando a la aplicación.
+    if getattr(usuario, "activo", True) is False:
+        return None
+
     return {
-        "logueado": True,
         "id_usuario": usuario.id_usuario,
         "nombres": usuario.nombres_usuario,
         "apellidos": usuario.apellidos_usuario,
         "correo": usuario.correo_usuario,
         "rol": usuario.rol_usuario,
+        "email_verificado": usuario.email_verificado
     }
 
 
@@ -219,19 +259,28 @@ def actualizar_perfil(db: Session, id_usuario: str, datos: dict, rol: str) -> Us
 
 
 # =========================================================
-# DESACTIVAR ESPECIALISTA (borrado lógico)
+# DAR DE BAJA / REACTIVAR USUARIOS (borrado lógico)
 # =========================================================
 # No se borra la fila: se conserva el historial de agendas y facturas.
-# Se bloquea si el especialista tiene citas futuras pendientes o aceptadas,
-# para no dejar clientes con una cita sin especialista.
+# Se bloquea si tiene citas futuras pendientes o aceptadas, para no dejar
+# citas activas sin cliente o sin especialista.
 
 def desactivar_especialista(db: Session, id_usuario: str) -> Usuario:
-    especialista = _obtener_con_rol(db, id_usuario, "especialista")
+    return _desactivar_usuario(db, id_usuario, "especialista")
 
-    # if not especialista.activo:
-    #     raise Conflicto("El especialista ya está desactivado")
 
-    citas_futuras = (
+def desactivar_cliente(db: Session, id_usuario: str) -> Usuario:
+    return _desactivar_usuario(db, id_usuario, "cliente")
+
+
+def _citas_futuras_activas(db: Session, id_usuario: str, rol: str) -> int:
+    filtro_citas = (
+        (Agenda.id_cliente == id_usuario)
+        if rol == "cliente"
+        else (Disponibilidad.id_especialista == id_usuario)
+    )
+
+    return (
         db.query(func.count(func.distinct(Agenda.id_agenda)))
         .select_from(Agenda)
         .join(Detalle, Detalle.id_agenda == Agenda.id_agenda)
@@ -245,19 +294,102 @@ def desactivar_especialista(db: Session, id_usuario: str) -> Usuario:
             Disponibilidad.id_disponibilidad == ServicioDisponibilidad.id_disponibilidad,
         )
         .filter(
-            Disponibilidad.id_especialista == id_usuario,
+            filtro_citas,
             Disponibilidad.fecha_disponibilidad >= date.today(),
             Agenda.estado_agenda.in_(("pendiente", "aceptada")),
         )
         .scalar()
     )
 
+
+def _desactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
+    usuario = _obtener_con_rol(db, id_usuario, rol)
+
+    if getattr(usuario, "activo", True) is False:
+        raise Conflicto(f"El {rol} ya está desactivado")
+
+    citas_futuras = _citas_futuras_activas(db, id_usuario, rol)
+
     if citas_futuras:
         raise Conflicto(
-            f"El especialista tiene {citas_futuras} cita(s) futura(s) pendientes o aceptadas. "
-            "Cancélalas antes de desactivarlo"
+            f"El {rol} tiene {citas_futuras} cita(s) futura(s) pendientes o aceptadas. "
+            "Cancélalas antes de darlo de baja"
         )
 
+    usuario.activo = False
+    db.commit()
+    db.refresh(usuario)
+    return usuario
+
+
+def reactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
+    usuario = _obtener_con_rol(db, id_usuario, rol)
+    usuario.activo = True
+    db.commit()
+    db.refresh(usuario)
+    return usuario
+
+
+# =========================================================
+# PROMOVER CLIENTE A ESPECIALISTA (solo admin)
+# =========================================================
+# El cambio es uno solo: rol_usuario. No se tocan las citas ya registradas
+# como cliente ni se crea disponibilidad automáticamente.
+
+def promover_a_especialista(db: Session, id_usuario: str) -> Usuario:
+    cliente = _obtener_con_rol(db, id_usuario, "cliente")
+    cliente.rol_usuario = "especialista"
+    db.commit()
+    db.refresh(cliente)
+    return cliente
+
+
+# =========================================================
+# REVERTIR ESPECIALISTA A CLIENTE (solo admin)
+# =========================================================
+# Es el camino inverso de la promoción. Se bloquea si el especialista tiene
+# citas futuras activas para no dejar citas sin profesional. Los horarios
+# futuros que nunca se usaron se liberan; los que tienen citas pasadas se
+# conservan para no romper el historial de detalles y facturas.
+
+def revertir_a_cliente(db: Session, id_usuario: str) -> Usuario:
+    especialista = _obtener_con_rol(db, id_usuario, "especialista")
+
+    citas_futuras = _citas_futuras_activas(db, id_usuario, "especialista")
+    if citas_futuras:
+        raise Conflicto(
+            f"El especialista tiene {citas_futuras} cita(s) futura(s) pendientes o "
+            "aceptadas. Cancélalas antes de revertir el rol a cliente"
+        )
+
+    con_detalle = (
+        db.query(Detalle.id_detalle)
+        .join(
+            ServicioDisponibilidad,
+            ServicioDisponibilidad.id_servicio_disponibilidad
+            == Detalle.id_servicio_disponibilidad,
+        )
+        .filter(
+            ServicioDisponibilidad.id_disponibilidad
+            == Disponibilidad.id_disponibilidad
+        )
+        .exists()
+    )
+
+    bloques = (
+        db.query(Disponibilidad)
+        .filter(
+            Disponibilidad.id_especialista == id_usuario,
+            Disponibilidad.fecha_disponibilidad >= date.today(),
+            ~con_detalle,
+        )
+        .all()
+    )
+
+    for bloque in bloques:
+        db.delete(bloque)
+
+    especialista.rol_usuario = "cliente"
     db.commit()
     db.refresh(especialista)
     return especialista

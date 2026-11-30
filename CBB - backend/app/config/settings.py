@@ -38,3 +38,12 @@ SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
 
 # Correo que recibe (y responde) todas las PQR.
 PQR_DESTINATARIO = os.getenv("PQR_DESTINATARIO", "adminchatbotbarber@gmail.com")
+
+# Leer la configuración
+
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+if not JWT_SECRET_KEY:
+    raise ValueError("Falta la variable JWT_SECRET_KEY")
+
+JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "60"))

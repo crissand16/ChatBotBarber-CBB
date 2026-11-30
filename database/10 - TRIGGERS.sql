@@ -325,9 +325,11 @@ EXECUTE FUNCTION liberar_disponibilidad();
 
 -- =========================================================
 -- TRIGGER 7
--- VALIDAR QUE UNA FACTURA SOLO PUEDA SER CREADA
--- CUANDO LA AGENDA ESTÉ COMPLETADA
+-- VALIDAR QUE LA AGENDA DE UNA FACTURA EXISTA Y ESTÉ ACTIVA
 -- =========================================================
+-- La factura se genera al AGENDAR (estado 'pendiente') y se marca
+-- 'pagada' cuando la cita se completa. Solo se prohíbe facturar citas
+-- canceladas o rechazadas.
 
 CREATE OR REPLACE FUNCTION validar_agenda_completada()
 
@@ -349,11 +351,20 @@ BEGIN
           NEW.id_agenda;
 
 
-    IF estado_actual <> 'completada' THEN
+    IF estado_actual IS NULL THEN
 
         RAISE EXCEPTION
-        'No se puede generar una factura porque la agenda % no está completada',
+        'No se puede generar una factura: la agenda % no existe',
         NEW.id_agenda;
+
+    END IF;
+
+
+    IF estado_actual IN ('cancelada', 'rechazada') THEN
+
+        RAISE EXCEPTION
+        'No se puede generar una factura para una agenda % del estado %',
+        NEW.id_agenda, estado_actual;
 
     END IF;
 
@@ -432,6 +443,45 @@ ON factura
 FOR EACH ROW
 
 EXECUTE FUNCTION calcular_total_factura();
+
+
+-- =========================================================
+-- TRIGGER 9
+-- MARCAR LA FACTURA COMO PAGADA AL COMPLETAR LA CITA
+-- =========================================================
+
+CREATE OR REPLACE FUNCTION pagar_factura_al_completar()
+
+RETURNS TRIGGER AS $$
+
+BEGIN
+
+    IF NEW.estado_agenda = 'completada'
+       AND (OLD.estado_agenda IS DISTINCT FROM NEW.estado_agenda) THEN
+
+        UPDATE factura
+
+        SET estado_factura = 'pagada'
+
+        WHERE id_agenda = NEW.id_agenda;
+
+    END IF;
+
+    RETURN NEW;
+
+END;
+
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trg_pagar_factura_al_completar
+
+AFTER UPDATE OF estado_agenda
+ON agenda
+
+FOR EACH ROW
+
+EXECUTE FUNCTION pagar_factura_al_completar();
 
 
 -- =========================================================

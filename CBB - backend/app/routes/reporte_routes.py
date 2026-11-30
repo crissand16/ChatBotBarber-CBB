@@ -13,12 +13,14 @@ from app.controllers.reporte_controller import (
     reporte_agendas,
     reporte_facturas,
 )
+from app.utils.auth import requerir_roles
 from app.utils.reportes import generar_excel, generar_pdf
 from app.utils.response import response_error
 
 router = APIRouter(
     prefix="/reportes",
-    tags=["Reportes"]
+    tags=["Reportes"],
+    dependencies=[Depends(requerir_roles("admin"))]
 )
 
 MIME_EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
