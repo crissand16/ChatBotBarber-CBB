@@ -20,6 +20,35 @@ LOGO_PATH = (
     / "logo.svg"
 )
 
+# Sin timeout, smtplib espera indefinidamente a que el servidor responda.
+# En redes que bloquean SMTP saliente eso deja colgados registro, login y
+# confirmaciones. 20 s es suficiente y hace que el fallo sea explícito.
+SMTP_TIMEOUT_SEGUNDOS = 20
+
+
+def _smtp_conectado():
+    """Servidor SMTP conectado y autenticado, listo para usar en `with`.
+
+    El puerto 465 exige SMTP_SSL (TLS implícito); el 587 usa STARTTLS.
+    """
+    if not SMTP_USER or not SMTP_PASSWORD:
+        raise RuntimeError("Falta configurar SMTP_USER o SMTP_PASSWORD")
+
+    puerto = int(SMTP_PORT)
+    if puerto == 465:
+        servidor = smtplib.SMTP_SSL(
+            SMTP_HOST, puerto, timeout=SMTP_TIMEOUT_SEGUNDOS
+        )
+    else:
+        servidor = smtplib.SMTP(
+            SMTP_HOST, puerto, timeout=SMTP_TIMEOUT_SEGUNDOS
+        )
+        if SMTP_USE_TLS:
+            servidor.starttls()
+
+    servidor.login(SMTP_USER, SMTP_PASSWORD)
+    return servidor
+
 
 def _construir_html_otp(
     nombre_usuario: str,
@@ -275,11 +304,7 @@ Equipo ChatBotBarber.
             filename=ruta.name,
         )
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as servidor:
-        if SMTP_USE_TLS:
-            servidor.starttls()
-
-        servidor.login(SMTP_USER, SMTP_PASSWORD)
+    with _smtp_conectado() as servidor:
         servidor.send_message(mensaje)
 
 
@@ -301,6 +326,7 @@ def _enviar_notificacion(
     from html import escape
 
     nombre = escape(nombre_usuario or "Usuario")
+    titulo_seguro = escape(titulo)
     mensaje_seguro = escape(mensaje_texto)
     detalle_seguro = escape(detalle)
 
@@ -348,7 +374,7 @@ font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">
                                                     </h1>
 
                             <h2 style="color:#ffffff;">
-                                {titulo}
+                                {titulo_seguro}
                             </h2>
 
                             <p style="color:#cbd5e1;font-size:15px;
@@ -388,11 +414,7 @@ font-family:Arial,Helvetica,sans-serif;color:#f8fafc;">
 
     mensaje.add_alternative(html_contenido, subtype="html")
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as servidor:
-        if SMTP_USE_TLS:
-            servidor.starttls()
-
-        servidor.login(SMTP_USER, SMTP_PASSWORD)
+    with _smtp_conectado() as servidor:
         servidor.send_message(mensaje)
 
 
@@ -432,4 +454,36 @@ def enviar_notificacion_inicio_sesion(
             "correctamente en tu cuenta de ChatBotBarber."
         ),
         detalle=f"Fecha y hora del acceso: {fecha_hora}",
+    )
+
+
+def enviar_confirmacion_cita(
+    email_destino: str,
+    nombre_usuario: str,
+    fecha: str,
+    hora: str,
+    servicios: list[str],
+    total: float,
+    especialista: str = "Por asignar",
+    titulo: str = "Confirmación de tu cita",
+    mensaje_texto: str = "Tu cita ha sido agendada correctamente.",
+):
+    """Correo de confirmación de una cita (alta, reprogramación o cancelación)."""
+    servicios_txt = ", ".join(servicios) if servicios else "Servicio por confirmar"
+
+    detalle = (
+        f"Fecha: {fecha or 'Por confirmar'}\n"
+        f"Hora: {hora or 'Por confirmar'}\n"
+        f"Servicios: {servicios_txt}\n"
+        f"Especialista: {especialista}\n"
+        f"Total: ${total:,.0f}"
+    )
+
+    _enviar_notificacion(
+        email_destino=email_destino,
+        asunto=f"{titulo} - ChatBotBarber",
+        nombre_usuario=nombre_usuario,
+        titulo=titulo,
+        mensaje_texto=mensaje_texto,
+        detalle=detalle,
     )

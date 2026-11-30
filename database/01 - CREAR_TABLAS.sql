@@ -20,6 +20,7 @@ CREATE TABLE usuario (
     rol_usuario VARCHAR(20) NOT NULL DEFAULT 'cliente',
     fecha_registro_usuario TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     email_verificado BOOLEAN NOT NULL DEFAULT FALSE,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
 
     CONSTRAINT chk_usuario_tipo_documento
         CHECK (
@@ -234,7 +235,9 @@ CREATE TABLE IF NOT EXISTS verificaciones_email (
     expiracion TIMESTAMP NOT NULL,
     intentos INTEGER NOT NULL DEFAULT 0,
     verificado BOOLEAN NOT NULL DEFAULT FALSE,
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- Datos temporales del registro hasta que se verifica el correo
+    datos_registro JSONB
 );
 
 CREATE INDEX IF NOT EXISTS idx_verificaciones_email_email

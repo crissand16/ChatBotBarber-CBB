@@ -4,7 +4,7 @@ import Logo from './Logo';
 import type { SidebarProps } from '../interfaces/SidebarInter';
 import styles from './Sidebar.module.css';
 
-import { UserRound, House, Bot, Calendar, Scissors, Clock, MailQuestionMark, LogOut } from 'lucide-react';
+import { UserRound, House, Bot, Calendar, Scissors, Clock, MailQuestionMark, LogOut, ReceiptText } from 'lucide-react';
 
 const ROL_ETIQUETA: Record<string, string> = {
   cliente: 'Cliente',
@@ -72,6 +72,13 @@ function Sidebar({ abierto, onCerrar }: SidebarProps) {
             <Scissors size={24} color="#007AFC" strokeWidth={1.8} />
             <span>Servicios</span>
           </NavLink>
+
+          {usuario?.rol === 'cliente' && (
+            <NavLink to="/facturas" className={claseEnlace}>
+              <ReceiptText size={24} color="#007AFC" strokeWidth={1.8} />
+              <span>Mis facturas</span>
+            </NavLink>
+          )}
 
           {usuario?.rol === 'admin' && (
             <NavLink to="/usuarios" className={claseEnlace}>

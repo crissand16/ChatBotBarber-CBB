@@ -18,7 +18,11 @@ import {
   obtenerEspecialistas,
   obtenerAdministradores,
   editarEspecialista,
+  editarPerfilCliente,
   desactivarEspecialista,
+  desactivarCliente,
+  reactivarEspecialista,
+  reactivarCliente,
 } from '../services/usuarioService';
 import { obtenerMensajeError } from '../services/apiError';
 import { validarPerfil } from '../services/validaciones';
@@ -119,14 +123,19 @@ function Equipo() {
       return;
     }
 
+    const rol = editando.rol_usuario;
     setGuardando(true);
     try {
-      await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
+      if (rol === 'cliente') {
+        await editarPerfilCliente(editando.id_usuario, aPayloadPerfil(formulario));
+      } else {
+        await editarEspecialista(editando.id_usuario, aPayloadPerfil(formulario));
+      }
       cancelarEdicion();
-      setMensaje({ tono: 'exito', texto: 'Especialista actualizado correctamente.' });
+      setMensaje({ tono: 'exito', texto: `${rol === 'cliente' ? 'Cliente' : 'Especialista'} actualizado correctamente.` });
       await cargarUsuarios();
     } catch (err) {
-      setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar el especialista.'));
+      setErrorFormulario(obtenerMensajeError(err, 'No se pudo actualizar la persona.'));
     } finally {
       setGuardando(false);
     }
@@ -143,13 +152,42 @@ function Equipo() {
     setMensaje(null);
 
     try {
-      await desactivarEspecialista(usuario.id_usuario);
+      if (usuario.rol_usuario === 'cliente') {
+        await desactivarCliente(usuario.id_usuario);
+      } else {
+        await desactivarEspecialista(usuario.id_usuario);
+      }
       setMensaje({ tono: 'exito', texto: `${nombre} fue desactivado.` });
       await cargarUsuarios();
     } catch (err) {
       setMensaje({
         tono: 'error',
-        texto: obtenerMensajeError(err, 'No se pudo desactivar al especialista.'),
+        texto: obtenerMensajeError(err, 'No se pudo desactivar a la persona.'),
+      });
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const manejarReactivar = async (usuario: Usuario) => {
+    setProcesandoId(usuario.id_usuario);
+    setMensaje(null);
+
+    try {
+      if (usuario.rol_usuario === 'cliente') {
+        await reactivarCliente(usuario.id_usuario);
+      } else {
+        await reactivarEspecialista(usuario.id_usuario);
+      }
+      setMensaje({
+        tono: 'exito',
+        texto: `${usuario.nombres_usuario} ${usuario.apellidos_usuario} fue reactivado.`,
+      });
+      await cargarUsuarios();
+    } catch (err) {
+      setMensaje({
+        tono: 'error',
+        texto: obtenerMensajeError(err, 'No se pudo reactivar a la persona.'),
       });
     } finally {
       setProcesandoId(null);
@@ -167,7 +205,7 @@ function Equipo() {
       {editando && (
         <form className="panel-form" onSubmit={manejarGuardar}>
           <h3 className="panel-form-titulo">
-            Editar especialista: {editando.nombres_usuario} {editando.apellidos_usuario}
+            Editar {editando.rol_usuario}: {editando.nombres_usuario} {editando.apellidos_usuario}
           </h3>
 
           <div className="panel-form-grid">
@@ -272,6 +310,7 @@ function Equipo() {
                 <th>Correo</th>
                 <th>Teléfono</th>
                 <th>Rol</th>
+                <th>Estado</th>
                 <th>Registrado</th>
                 <th>Acciones</th>
               </tr>
@@ -290,12 +329,17 @@ function Equipo() {
                     </span>
                   </td>
                   <td>
+                    <span className={'badge ' + (usuario.activo === false ? 'badge-cancelada' : 'badge-confirmada')}>
+                      {usuario.activo === false ? 'Inactivo' : 'Activo'}
+                    </span>
+                  </td>
+                  <td>
                     {usuario.fecha_registro_usuario
                       ? new Date(usuario.fecha_registro_usuario).toLocaleDateString('es-CO')
                       : '—'}
                   </td>
                   <td>
-                    {usuario.rol_usuario === 'especialista' ? (
+                    {usuario.rol_usuario === 'cliente' || usuario.rol_usuario === 'especialista' ? (
                       <div className="acciones-fila">
                         <Button
                           variant="outline"
@@ -306,14 +350,25 @@ function Equipo() {
                           <BiPencil size={20} />
                         </Button>
 
-                        <Button
-                          variant="danger"
-                          onClick={() => manejarDesactivar(usuario)}
-                          disabled={procesandoId === usuario.id_usuario}
-                          title="Desactivar"
-                        >
-                          <BiSolidTrash size={20} />
-                        </Button>
+                        {usuario.activo === false ? (
+                          <Button
+                            variant="success"
+                            onClick={() => manejarReactivar(usuario)}
+                            disabled={procesandoId === usuario.id_usuario}
+                            title="Reactivar"
+                          >
+                            Reactivar
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="danger"
+                            onClick={() => manejarDesactivar(usuario)}
+                            disabled={procesandoId === usuario.id_usuario}
+                            title="Desactivar"
+                          >
+                            <BiSolidTrash size={20} />
+                          </Button>
+                        )}
                       </div>
                     ) : (
                       <span className={styles.sinAcciones}>—</span>

@@ -4,7 +4,10 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.utils.auth import get_usuario_actual, requerir_roles
-from app.controllers.verificacion_controller import crear_y_enviar_codigo
+from app.controllers.verificacion_controller import (
+    crear_y_enviar_codigo,
+    EnvioCodigoError,
+)
 from sqlalchemy import or_
 
 from app.schema.usuario_schema import (
@@ -19,7 +22,9 @@ from app.controllers.usuario_controller import (
     preparar_datos_registro,
     login_usuario,
     actualizar_perfil,
-    desactivar_especialista
+    desactivar_especialista,
+    desactivar_cliente,
+    reactivar_usuario,
 )
 
 from app.models.usuario import Usuario
@@ -265,6 +270,19 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
             code=409
         )
 
+    except EnvioCodigoError:
+        # El usuario sí quedó validado; lo que falló fue el envío del correo.
+        db.rollback()
+        logger.exception("No se pudo enviar el código de verificación")
+        return response_error(
+            mensaje=(
+                "No pudimos enviar el código a tu correo. "
+                "Verifica que esté bien escrito e inténtalo de nuevo en unos minutos."
+            ),
+            error="EMAIL_SEND_FAILED",
+            code=502
+        )
+
     except Exception:
         db.rollback()
         logger.exception("Error al iniciar el registro")
@@ -415,6 +433,79 @@ def desactivar_especialista_ruta(id_usuario: str, db: Session = Depends(get_db))
         db.rollback()
         return response_error(
             mensaje="Error al desactivar el especialista",
+            error=str(error),
+            code=500
+        )
+
+
+# =========================================================
+# DAR DE BAJA / REACTIVAR USUARIOS (solo admin)
+# =========================================================
+
+@router.delete("/clientes/{id_usuario}", dependencies=[Depends(requerir_roles("admin"))])
+def desactivar_cliente_ruta(id_usuario: str, db: Session = Depends(get_db)):
+    try:
+        cliente = desactivar_cliente(db, id_usuario)
+        return response_success(
+            mensaje="Cliente desactivado exitosamente",
+            data=UsuarioOut.model_validate(cliente).model_dump(),
+            code=200
+        )
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "CLIENTE_DEACTIVATE_FAILED")
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="Error al desactivar el cliente",
+            error=str(error),
+            code=500
+        )
+
+
+@router.patch(
+    "/especialistas/{id_usuario}/reactivar",
+    dependencies=[Depends(requerir_roles("admin"))],
+)
+def reactivar_especialista_ruta(id_usuario: str, db: Session = Depends(get_db)):
+    try:
+        especialista = reactivar_usuario(db, id_usuario, "especialista")
+        return response_success(
+            mensaje="Especialista reactivado exitosamente",
+            data=UsuarioOut.model_validate(especialista).model_dump(),
+            code=200
+        )
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "ESPECIALISTA_REACTIVATE_FAILED")
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="Error al reactivar el especialista",
+            error=str(error),
+            code=500
+        )
+
+
+@router.patch(
+    "/clientes/{id_usuario}/reactivar",
+    dependencies=[Depends(requerir_roles("admin"))],
+)
+def reactivar_cliente_ruta(id_usuario: str, db: Session = Depends(get_db)):
+    try:
+        cliente = reactivar_usuario(db, id_usuario, "cliente")
+        return response_success(
+            mensaje="Cliente reactivado exitosamente",
+            data=UsuarioOut.model_validate(cliente).model_dump(),
+            code=200
+        )
+    except ValueError as error:
+        db.rollback()
+        return _error_negocio(error, "CLIENTE_REACTIVATE_FAILED")
+    except Exception as error:
+        db.rollback()
+        return response_error(
+            mensaje="Error al reactivar el cliente",
             error=str(error),
             code=500
         )

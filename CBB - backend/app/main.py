@@ -51,6 +51,23 @@ try:
 except Exception as error:
     print(f"No se pudo verificar/crear la tabla verificaciones_email: {error}")
 
+# CAUSA DEL ERROR "No fue posible iniciar el registro o enviar el código":
+# el modelo VerificacionEmail guarda los datos del registro en la columna
+# datos_registro (JSONB), pero las bases creadas antes de que existiera esa
+# columna ya tienen la tabla, y create(checkfirst=True) NO la modifica. El
+# INSERT del código fallaba con UndefinedColumn. Esta sentencia es idempotente:
+# agrega la columna solo si falta.
+try:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "ALTER TABLE verificaciones_email "
+                "ADD COLUMN IF NOT EXISTS datos_registro JSONB"
+            )
+        )
+except Exception as error:
+    print(f"No se pudo verificar la columna datos_registro: {error}")
+
 # 2. CREACIÓN DE LA APLICACIÓN
 app = FastAPI(lifespan=lifespan)
 

@@ -112,6 +112,34 @@ export const desactivarEspecialista = async (
   return data.data;
 };
 
+// El admin edita clientes y especialistas desde /usuarios.
+export const desactivarCliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.delete<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}`
+  );
+  return data.data;
+};
+
+export const reactivarCliente = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/clientes/${idUsuario}/reactivar`
+  );
+  return data.data;
+};
+
+export const reactivarEspecialista = async (
+  idUsuario: string
+): Promise<Usuario> => {
+  const { data } = await api.patch<ApiResponse<Usuario>>(
+    `/usuarios/especialistas/${idUsuario}/reactivar`
+  );
+  return data.data;
+};
+
 // El especialista edita su propio perfil con este mismo endpoint (PUT);
 // el backend valida con el JWT que solo pueda modificar el suyo.
 export const editarPerfilCliente = async (

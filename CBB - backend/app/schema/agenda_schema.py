@@ -15,3 +15,8 @@ class AgendaUpdateEstado(BaseModel):
     nuevo_estado: Literal[
         "pendiente", "aceptada", "rechazada", "completada", "cancelada"
     ] = Field(..., example="cancelada", description="Estados permitidos")
+
+class AgendaReprogramar(BaseModel):
+    # Nuevo horario: un servicio_disponibilidad libre del MISMO servicio que
+    # ya tiene la cita. El servidor valida servicio, estado y fecha.
+    id_servicio_disponibilidad: int

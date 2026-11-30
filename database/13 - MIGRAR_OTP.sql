@@ -25,8 +25,15 @@ CREATE TABLE IF NOT EXISTS verificaciones_email (
     expiracion TIMESTAMP NOT NULL,
     intentos INTEGER NOT NULL DEFAULT 0,
     verificado BOOLEAN NOT NULL DEFAULT FALSE,
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    datos_registro JSONB
 );
+
+-- Bases donde la tabla ya existia sin esta columna: el registro fallaba con
+-- "No fue posible iniciar el registro o enviar el codigo" porque el backend
+-- guarda ahi los datos del usuario hasta verificar el correo.
+ALTER TABLE verificaciones_email
+    ADD COLUMN IF NOT EXISTS datos_registro JSONB;
 
 CREATE INDEX IF NOT EXISTS idx_verificaciones_email_email
     ON verificaciones_email (email);

@@ -154,6 +154,15 @@ ANULAR(CANCELAR) AGENDA
 @router.delete("/{id_agenda}")
 http://localhost:8000/api/v1/agendas/{id_agenda}
 
+REPROGRAMAR AGENDA (cliente dueño, especialista asignado o admin)
+@router.patch("/{id_agenda}/reprogramar")
+http://localhost:8000/api/v1/agendas/{id_agenda}/reprogramar
+Body: { "id_servicio_disponibilidad": 12 }
+
+ELIMINAR AGENDA (solo admin; no permite citas completadas o con factura)
+@router.delete("/{id_agenda}/definitivo")
+http://localhost:8000/api/v1/agendas/{id_agenda}/definitivo
+
 --------------
 TABLA FACTURA
 ---------------

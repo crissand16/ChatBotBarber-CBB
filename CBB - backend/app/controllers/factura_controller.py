@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal, ROUND_HALF_UP
 
 from sqlalchemy.orm import Session
@@ -7,6 +8,8 @@ from app.models.factura import Factura
 from app.models.agenda import Agenda
 
 TASA_IVA = Decimal("0.19")
+
+logger = logging.getLogger(__name__)
 
 
 # =========================================================
@@ -43,12 +46,56 @@ def crear_factura(db: Session, datos: dict):
         raise ValueError("La agenda indicada ya tiene una factura registrada")
 
 
+def crear_factura_automatica(db: Session, id_agenda: int):
+    """Genera la factura al agendar. Nunca rompe la cita si falla.
+
+    Se llama después de confirmar la agenda. La factura nace en 'pendiente'
+    y pasa a 'pagada' cuando la cita se completa.
+    """
+    try:
+        return crear_factura(
+            db,
+            {"id_agenda": id_agenda, "metodo_pago_factura": "efectivo"},
+        )
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "No se pudo generar la factura automática de la agenda %s",
+            id_agenda,
+        )
+        return None
+
+
+def marcar_factura_pagada_por_agenda(db: Session, id_agenda: int):
+    """La factura sigue el estado de la cita: completada => pagada."""
+    factura = obtener_factura_por_agenda(db, id_agenda)
+    if factura and factura.estado_factura != "pagada":
+        factura.estado_factura = "pagada"
+        db.commit()
+        db.refresh(factura)
+    return factura
+
+
 # =========================================================
 # LISTAR TODAS LAS FACTURAS
 # =========================================================
 
 def obtener_facturas(db: Session):
     return db.query(Factura).order_by(Factura.id_factura.asc()).all()
+
+
+# =========================================================
+# LISTAR FACTURAS DE UN CLIENTE
+# =========================================================
+
+def obtener_facturas_cliente(db: Session, id_cliente: str):
+    return (
+        db.query(Factura)
+        .join(Agenda, Factura.id_agenda == Agenda.id_agenda)
+        .filter(Agenda.id_cliente == id_cliente)
+        .order_by(Factura.fecha_factura.desc(), Factura.id_factura.desc())
+        .all()
+    )
 
 
 # =========================================================

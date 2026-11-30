@@ -7,6 +7,7 @@ import Inicio from '../pages/Inicio';
 
 import Chat from '../pages/Chat';
 import Citas from '../pages/Citas';
+import Facturas from '../pages/Facturas';
 import NuevaCita from '../pages/NuevaCita';
 import Servicios from '../pages/Servicios';
 import Perfil from '../pages/Perfil';
@@ -60,6 +61,15 @@ function AppRoutes() {
           element={
             <RutaProtegida>
               <NuevaCita />
+            </RutaProtegida>
+          }
+        />
+
+        <Route
+          path="/facturas"
+          element={
+            <RutaProtegida roles={['cliente']}>
+              <Facturas />
             </RutaProtegida>
           }
         />

@@ -8,12 +8,15 @@ import Button from '../components/Button';
 import { BiDownload } from 'react-icons/bi';
 
 import type { Usuario } from '../interfaces/UsuarioInter';
+import type { Factura } from '../interfaces/FacturaInter';
 import { obtenerEspecialistas } from '../services/usuarioService';
+import { obtenerFacturas } from '../services/facturaService';
 import { descargarReporte } from '../services/reporteService';
 import type { FormatoReporte, TipoReporte } from '../services/reporteService';
 import { obtenerMensajeError } from '../services/apiError';
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import styles from './Reportes.module.css';
+import tablaStyles from './Facturas.module.css';
 
 const TIPOS: { valor: TipoReporte; etiqueta: string }[] = [
   { valor: 'agendas', etiqueta: 'Citas' },
@@ -46,11 +49,14 @@ function Reportes() {
   const [idEspecialista, setIdEspecialista] = useState<string>('');
 
   const [especialistas, setEspecialistas] = useState<Usuario[]>([]);
+  const [facturas, setFacturas] = useState<Factura[]>([]);
+  const [cargandoFacturas, setCargandoFacturas] = useState(true);
+  const [errorFacturas, setErrorFacturas] = useState('');
   const [descargando, setDescargando] = useState<FormatoReporte | null>(null);
   const [error, setError] = useState<string>('');
   const [exito, setExito] = useState<string>('');
 
-  useCargaGlobal(descargando !== null);
+  useCargaGlobal(descargando !== null || cargandoFacturas);
 
   useEffect(() => {
     const cargarEspecialistas = async () => {
@@ -61,7 +67,18 @@ function Reportes() {
       }
     };
 
+    const cargarFacturas = async () => {
+      try {
+        setFacturas(await obtenerFacturas());
+      } catch (err) {
+        setErrorFacturas(obtenerMensajeError(err, 'No se pudieron cargar las facturas.'));
+      } finally {
+        setCargandoFacturas(false);
+      }
+    };
+
     cargarEspecialistas();
+    cargarFacturas();
   }, []);
 
   const cambiarTipo = (nuevoTipo: TipoReporte) => {
@@ -211,6 +228,71 @@ function Reportes() {
             {descargando === 'pdf' ? 'Generando...' : 'PDF'}
           </Button>
         </div>
+      </div>
+
+      <h3 className={tablaStyles.seccionTitulo}>Facturas registradas</h3>
+
+      <div className={tablaStyles.tablaWrapper}>
+        {cargandoFacturas && (
+          <StatusMessage tono="cargando" titulo="Cargando facturas..." />
+        )}
+        {!cargandoFacturas && errorFacturas && (
+          <StatusMessage tono="error" titulo={errorFacturas} />
+        )}
+        {!cargandoFacturas && !errorFacturas && facturas.length === 0 && (
+          <StatusMessage
+            tono="vacio"
+            titulo="Aún no hay facturas"
+            descripcion="Las facturas se generan automáticamente al agendar una cita."
+          />
+        )}
+        {!cargandoFacturas && !errorFacturas && facturas.length > 0 && (
+          <table className={tablaStyles.tablaFacturas}>
+            <thead>
+              <tr>
+                <th>Factura</th>
+                <th>Cita</th>
+                <th>Fecha</th>
+                <th>Subtotal</th>
+                <th>IVA</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              {facturas.map((factura) => (
+                <tr key={factura.id_factura}>
+                  <td>#{factura.id_factura}</td>
+                  <td>#{factura.id_agenda}</td>
+                  <td>
+                    {factura.fecha_factura
+                      ? new Date(factura.fecha_factura).toLocaleDateString('es-CO')
+                      : '—'}
+                  </td>
+                  <td>${factura.subtotal_factura.toLocaleString('es-CO')}</td>
+                  <td>${factura.iva_factura.toLocaleString('es-CO')}</td>
+                  <td className={tablaStyles.total}>
+                    ${factura.total_factura.toLocaleString('es-CO')}
+                  </td>
+                  <td>
+                    <span
+                      className={
+                        'badge ' +
+                        (factura.estado_factura === 'pagada'
+                          ? 'badge-confirmada'
+                          : 'badge-pendiente')
+                      }
+                    >
+                      {factura.estado_factura}
+                    </span>
+                  </td>
+                  <td>{factura.metodo_pago_factura}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </Layout>
   );

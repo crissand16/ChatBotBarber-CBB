@@ -193,6 +193,11 @@ def login_usuario(db: Session, correo_usuario: str, contrasena_usuario: str):
     if not verificar_contrasena(db, usuario, contrasena_usuario):
         return None
 
+    # Un usuario dado de baja (borrado lógico) conserva su historial, pero
+    # no puede seguir entrando a la aplicación.
+    if getattr(usuario, "activo", True) is False:
+        return None
+
     return {
         "id_usuario": usuario.id_usuario,
         "nombres": usuario.nombres_usuario,
@@ -254,17 +259,31 @@ def actualizar_perfil(db: Session, id_usuario: str, datos: dict, rol: str) -> Us
 
 
 # =========================================================
-# DESACTIVAR ESPECIALISTA (borrado lógico)
+# DAR DE BAJA / REACTIVAR USUARIOS (borrado lógico)
 # =========================================================
 # No se borra la fila: se conserva el historial de agendas y facturas.
-# Se bloquea si el especialista tiene citas futuras pendientes o aceptadas,
-# para no dejar clientes con una cita sin especialista.
+# Se bloquea si tiene citas futuras pendientes o aceptadas, para no dejar
+# citas activas sin cliente o sin especialista.
 
 def desactivar_especialista(db: Session, id_usuario: str) -> Usuario:
-    especialista = _obtener_con_rol(db, id_usuario, "especialista")
+    return _desactivar_usuario(db, id_usuario, "especialista")
 
-    # if not especialista.activo:
-    #     raise Conflicto("El especialista ya está desactivado")
+
+def desactivar_cliente(db: Session, id_usuario: str) -> Usuario:
+    return _desactivar_usuario(db, id_usuario, "cliente")
+
+
+def _desactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
+    usuario = _obtener_con_rol(db, id_usuario, rol)
+
+    if getattr(usuario, "activo", True) is False:
+        raise Conflicto(f"El {rol} ya está desactivado")
+
+    filtro_citas = (
+        (Agenda.id_cliente == id_usuario)
+        if rol == "cliente"
+        else (Disponibilidad.id_especialista == id_usuario)
+    )
 
     citas_futuras = (
         db.query(func.count(func.distinct(Agenda.id_agenda)))
@@ -280,7 +299,7 @@ def desactivar_especialista(db: Session, id_usuario: str) -> Usuario:
             Disponibilidad.id_disponibilidad == ServicioDisponibilidad.id_disponibilidad,
         )
         .filter(
-            Disponibilidad.id_especialista == id_usuario,
+            filtro_citas,
             Disponibilidad.fecha_disponibilidad >= date.today(),
             Agenda.estado_agenda.in_(("pendiente", "aceptada")),
         )
@@ -289,10 +308,19 @@ def desactivar_especialista(db: Session, id_usuario: str) -> Usuario:
 
     if citas_futuras:
         raise Conflicto(
-            f"El especialista tiene {citas_futuras} cita(s) futura(s) pendientes o aceptadas. "
-            "Cancélalas antes de desactivarlo"
+            f"El {rol} tiene {citas_futuras} cita(s) futura(s) pendientes o aceptadas. "
+            "Cancélalas antes de darlo de baja"
         )
 
+    usuario.activo = False
     db.commit()
-    db.refresh(especialista)
-    return especialista
+    db.refresh(usuario)
+    return usuario
+
+
+def reactivar_usuario(db: Session, id_usuario: str, rol: str) -> Usuario:
+    usuario = _obtener_con_rol(db, id_usuario, rol)
+    usuario.activo = True
+    db.commit()
+    db.refresh(usuario)
+    return usuario

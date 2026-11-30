@@ -55,6 +55,7 @@ class UsuarioOut(BaseModel):
     rol_usuario: str
     fecha_registro_usuario: datetime
     email_verificado: bool
+    activo: bool = True
 
     class Config:
         from_attributes = True

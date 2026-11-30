@@ -1,4 +1,6 @@
 
+import logging
+import threading
 from datetime import datetime, timedelta, date
 
 from sqlalchemy.orm import Session
@@ -13,6 +15,28 @@ from app.services.email_service import enviar_codigo
 EXPIRACION_MINUTOS = 5
 TIEMPO_REENVIO_SEGUNDOS = 60
 MAX_INTENTOS = 5
+
+logger = logging.getLogger(__name__)
+
+
+def _enviar_bienvenida(email: str, nombre: str):
+    """Correo de bienvenida en segundo plano; un fallo SMTP no anula el alta."""
+    def enviar():
+        try:
+            from app.services.email_service import enviar_correo_bienvenida
+            enviar_correo_bienvenida(email, nombre)
+        except Exception:
+            logger.exception("No se pudo enviar el correo de bienvenida a %s", email)
+
+    threading.Thread(target=enviar, daemon=True).start()
+
+
+class EnvioCodigoError(RuntimeError):
+    """No se pudo entregar el código por correo (SMTP).
+
+    Se distingue de otros fallos (por ejemplo de base de datos) para poder
+    mostrarle al usuario un mensaje que explique qué pasó realmente.
+    """
 
 
 def crear_y_enviar_codigo(
@@ -83,7 +107,7 @@ def crear_y_enviar_codigo(
     except Exception as error:
         db.delete(nuevo)
         db.commit()
-        raise RuntimeError(
+        raise EnvioCodigoError(
             "No fue posible enviar el código al correo"
         ) from error
 
@@ -190,6 +214,11 @@ def validar_codigo(db: Session, email: str, codigo: str, tipo: str):
             raise ValueError(
                 "Ya existe una cuenta con ese documento o correo electrónico"
             ) from error
+
+        _enviar_bienvenida(
+            email,
+            f"{nuevo_usuario.nombres_usuario} {nuevo_usuario.apellidos_usuario}".strip(),
+        )
 
         return True
 

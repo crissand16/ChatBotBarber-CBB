@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, TIMESTAMP, Date, CheckConstraint, Boolean
+from sqlalchemy import Column, String, TIMESTAMP, Date, CheckConstraint, Boolean, true
 from sqlalchemy.orm import relationship
 from app.config.database import Base
 
@@ -61,13 +61,14 @@ class Usuario(Base):
         default=False,
         server_default="false"
 )
-    # # Desactivación lógica: un usuario inactivo no puede iniciar sesión
-    # # ni recibir nuevas citas, pero conserva su historial.
-    # activo = Column(
-    #     Boolean,
-    #     nullable=False,
-    #     server_default=true()
-    # )
+    # Desactivación lógica: un usuario inactivo no puede iniciar sesión
+    # ni recibir nuevas citas, pero conserva su historial.
+    activo = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true()
+    )
 
     __table_args__ = (
         CheckConstraint(

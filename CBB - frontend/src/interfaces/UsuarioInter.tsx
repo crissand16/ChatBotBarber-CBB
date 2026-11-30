@@ -8,6 +8,7 @@ export interface Usuario {
   telefono_usuario?: string;
   rol_usuario: 'cliente' | 'especialista' | 'admin';
   fecha_registro_usuario?: string;
+  activo?: boolean;
 }
 
 // Datos que exige POST /usuarios/registro (app/schema/usuario_schema.py -> UsuarioCreate).

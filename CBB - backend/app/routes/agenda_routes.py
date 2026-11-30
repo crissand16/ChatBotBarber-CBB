@@ -15,7 +15,8 @@ from app.models.detalle import Detalle
 
 from app.schema.agenda_schema import (
     AgendaCreate,
-    AgendaUpdateEstado
+    AgendaUpdateEstado,
+    AgendaReprogramar
 )
 
 from app.controllers.agenda_controller import (
@@ -24,7 +25,9 @@ from app.controllers.agenda_controller import (
     obtener_citas_especialista,
     obtener_agendas_por_cliente,
     obtener_agendas_por_fecha,
-    cancelar_agenda
+    cancelar_agenda,
+    reprogramar_agenda,
+    eliminar_agenda
 )
 #importacion de usuarios 29/11/2026
 from app.models.usuario import Usuario
@@ -214,7 +217,7 @@ def agendas_por_cliente(
 
 ):
     verificar_propietario(actual, id_cliente)  # 2. ¿es suyo? (ANTES del try)
-    
+
     try:
         datos = obtener_agendas_por_cliente(
             db,
@@ -374,8 +377,8 @@ def cambiar_estado_agenda(
 
 @router.delete("/{id_agenda}")
 def anular_agenda(
-    id_agenda: int, 
-    db: Session = Depends(get_db), 
+    id_agenda: int,
+    db: Session = Depends(get_db),
     actual: Usuario = Depends(get_usuario_actual),
 ):
     agenda = db.query(Agenda).filter(Agenda.id_agenda == id_agenda).first()
@@ -407,4 +410,200 @@ def anular_agenda(
             mensaje="Error al cancelar la agenda",
             error="AGENDA_CANCEL_ERROR",
             code=500
+        )
+
+
+
+# =========================================================
+
+# REPROGRAMAR UNA AGENDA (cambiar fecha y hora)
+
+# =========================================================
+
+
+
+@router.patch(
+
+    "/{id_agenda}/reprogramar",
+
+    dependencies=[Depends(requerir_roles("admin", "cliente", "especialista"))],
+
+)
+
+def reprogramar(
+
+    id_agenda: int,
+
+    payload: AgendaReprogramar,
+
+    db: Session = Depends(get_db),
+
+    actual: Usuario = Depends(get_usuario_actual),
+
+):
+
+    agenda = db.query(Agenda).filter(Agenda.id_agenda == id_agenda).first()
+
+
+
+    if agenda is None:
+
+        return response_error(
+
+            mensaje="La cita no existe",
+
+            error="AGENDA_NOT_FOUND",
+
+            code=404
+
+        )
+
+
+
+    # Solo el cliente dueño, el especialista asignado o un admin.
+
+    verificar_acceso_agenda(db, actual, agenda)
+
+
+
+    try:
+
+        datos = reprogramar_agenda(
+
+            db,
+
+            id_agenda,
+
+            payload.id_servicio_disponibilidad,
+
+            actual
+
+        )
+
+
+
+        return response_success(
+
+            mensaje="Cita reprogramada correctamente",
+
+            data=datos,
+
+            code=200
+
+        )
+
+
+
+    except ValueError as error:
+
+        return response_error(
+
+            mensaje=str(error),
+
+            error="AGENDA_REPROGRAMAR_ERROR",
+
+            code=400
+
+        )
+
+
+
+    except Exception:
+
+        logger.exception("Error al reprogramar la agenda")
+
+        return response_error(
+
+            mensaje="Error al reprogramar la cita",
+
+            error="AGENDA_REPROGRAMAR_ERROR",
+
+            code=500
+
+        )
+
+
+
+
+
+# =========================================================
+
+# ELIMINAR UNA AGENDA (solo administrador)
+
+# =========================================================
+
+
+
+@router.delete(
+
+    "/{id_agenda}/definitivo",
+
+    dependencies=[Depends(requerir_roles("admin"))],
+
+)
+
+def eliminar_definitivamente(
+
+    id_agenda: int,
+
+    db: Session = Depends(get_db),
+
+):
+
+    try:
+
+        eliminada = eliminar_agenda(db, id_agenda)
+
+
+
+        if not eliminada:
+
+            return response_error(
+
+                mensaje="La cita no existe",
+
+                error="AGENDA_NOT_FOUND",
+
+                code=404
+
+            )
+
+
+
+        return response_success(
+
+            mensaje="Cita eliminada correctamente",
+
+            code=200
+
+        )
+
+
+
+    except ValueError as error:
+
+        return response_error(
+
+            mensaje=str(error),
+
+            error="AGENDA_ELIMINAR_ERROR",
+
+            code=409
+
+        )
+
+
+
+    except Exception:
+
+        logger.exception("Error al eliminar la agenda")
+
+        return response_error(
+
+            mensaje="Error al eliminar la cita",
+
+            error="AGENDA_ELIMINAR_ERROR",
+
+            code=500
+
         )

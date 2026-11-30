@@ -5,14 +5,16 @@ import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import Button from '../components/Button';
+import ReprogramarCitaModal from '../components/ReprogramarCitaModal';
 
 import type { Agenda, EstadoAgenda } from '../interfaces/AgendaInter';
 import {
   obtenerAgendasPorCliente,
   obtenerAgendasPorEspecialista,
-  obtenerAgendasPorFecha,
+  obtenerTodasLasAgendas,
   cambiarEstadoAgenda,
   anularAgenda,
+  eliminarAgenda,
 } from '../services/agendaService';
 import { obtenerMensajeError } from '../services/apiError';
 import { hoyISO } from '../services/fechas';
@@ -40,13 +42,20 @@ function Citas() {
   const { usuario } = useAuth();
   const esAdmin = usuario?.rol === 'admin';
   const esEspecialista = usuario?.rol === 'especialista';
+  const esCliente = !esAdmin && !esEspecialista;
 
   const [agendas, setAgendas] = useState<Agenda[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
+  // Error al CARGAR la lista (reemplaza al listado).
   const [error, setError] = useState<string>('');
-  const [fechaFiltro, setFechaFiltro] = useState<string>(hoyISO());
+  // Error de una ACCIÓN sobre una cita (se muestra sin ocultar el listado).
+  const [errorAccion, setErrorAccion] = useState<string>('');
+  const [aviso, setAviso] = useState<string>('');
+  // Vacío = el administrador ve todas las citas; con fecha, solo las de ese día.
+  const [fechaFiltro, setFechaFiltro] = useState<string>('');
   const [idEnProceso, setIdEnProceso] = useState<number | null>(null);
   const [tabActual, setTabActual] = useState<TabCitas>('todas');
+  const [citaEnEdicion, setCitaEnEdicion] = useState<Agenda | null>(null);
 
   useCargaGlobal(cargando || idEnProceso !== null);
 
@@ -60,7 +69,7 @@ function Citas() {
       let datos: Agenda[] = [];
 
       if (esAdmin) {
-        datos = await obtenerAgendasPorFecha(fechaFiltro);
+        datos = await obtenerTodasLasAgendas();
       } else if (esEspecialista) {
         datos = await obtenerAgendasPorEspecialista(usuario.id_usuario);
       } else {
@@ -79,35 +88,50 @@ function Citas() {
   useEffect(() => {
     cargarAgendas();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usuario, esAdmin, esEspecialista, fechaFiltro]);
+  }, [usuario, esAdmin, esEspecialista]);
 
   const agendasFiltradas = useMemo(() => {
-    if (esAdmin || tabActual === 'todas') return agendas;
+    let lista = agendas;
+
+    if (esAdmin && fechaFiltro) {
+      lista = lista.filter((a) => a.fecha_agenda === fechaFiltro);
+    }
+
     if (tabActual === 'proximas') {
       const hoy = hoyISO();
-      return agendas.filter(
+      return lista.filter(
         (a) =>
           (a.estado_agenda === 'pendiente' || a.estado_agenda === 'aceptada') &&
           a.fecha_agenda !== null &&
           a.fecha_agenda >= hoy
       );
     }
-    return agendas.filter(
-      (a) =>
-        a.estado_agenda === 'completada' ||
-        a.estado_agenda === 'cancelada' ||
-        a.estado_agenda === 'rechazada'
-    );
-  }, [agendas, tabActual, esAdmin]);
+
+    if (tabActual === 'historial') {
+      return lista.filter(
+        (a) =>
+          a.estado_agenda === 'completada' ||
+          a.estado_agenda === 'cancelada' ||
+          a.estado_agenda === 'rechazada'
+      );
+    }
+
+    return lista;
+  }, [agendas, tabActual, esAdmin, fechaFiltro]);
+
+  const iniciarAccion = (idAgenda: number) => {
+    setIdEnProceso(idAgenda);
+    setErrorAccion('');
+    setAviso('');
+  };
 
   const manejarCambioEstado = async (idAgenda: number, nuevoEstado: EstadoAgenda) => {
-    setIdEnProceso(idAgenda);
-    setError('');
+    iniciarAccion(idAgenda);
     try {
       await cambiarEstadoAgenda(idAgenda, nuevoEstado);
       await cargarAgendas();
     } catch (err) {
-      setError(obtenerMensajeError(err, 'No se pudo actualizar el estado de la cita.'));
+      setErrorAccion(obtenerMensajeError(err, 'No se pudo actualizar el estado de la cita.'));
     } finally {
       setIdEnProceso(null);
     }
@@ -117,21 +141,50 @@ function Citas() {
     const confirmado = window.confirm('¿Seguro que quieres cancelar esta cita?');
     if (!confirmado) return;
 
-    setIdEnProceso(idAgenda);
-    setError('');
+    iniciarAccion(idAgenda);
     try {
       await anularAgenda(idAgenda);
       await cargarAgendas();
     } catch (err) {
-      setError(obtenerMensajeError(err, 'No se pudo cancelar la cita.'));
+      setErrorAccion(obtenerMensajeError(err, 'No se pudo cancelar la cita.'));
     } finally {
       setIdEnProceso(null);
     }
   };
 
-  const titulo = esAdmin ? 'Citas del día' : esEspecialista ? 'Mi agenda' : 'Mis citas';
+  // Solo administrador.
+  const manejarEliminar = async (idAgenda: number) => {
+    const confirmado = window.confirm(
+      '¿Eliminar esta cita definitivamente? Esta acción no se puede deshacer.'
+    );
+    if (!confirmado) return;
+
+    iniciarAccion(idAgenda);
+    try {
+      await eliminarAgenda(idAgenda);
+      setAviso('La cita se eliminó correctamente.');
+      await cargarAgendas();
+    } catch (err) {
+      setErrorAccion(obtenerMensajeError(err, 'No se pudo eliminar la cita.'));
+    } finally {
+      setIdEnProceso(null);
+    }
+  };
+
+  const alReprogramar = async () => {
+    setCitaEnEdicion(null);
+    setErrorAccion('');
+    setAviso(
+      esAdmin
+        ? 'La cita se actualizó correctamente.'
+        : 'La cita se reprogramó correctamente.'
+    );
+    await cargarAgendas();
+  };
+
+  const titulo = esAdmin ? 'Todas las citas' : esEspecialista ? 'Mi agenda' : 'Mis citas';
   const descripcion = esAdmin
-    ? 'Consulta todas las citas agendadas para una fecha específica.'
+    ? 'Consulta todas las citas agendadas. Puedes editarlas o eliminarlas.'
     : esEspecialista
       ? 'Estas son las citas que tienes programadas con tus clientes.'
       : 'Consulta el estado de tus citas y agenda una nueva cuando quieras.';
@@ -143,8 +196,7 @@ function Citas() {
         title={titulo}
         description={descripcion}
         actions={
-          !esAdmin &&
-          !esEspecialista && (
+          esCliente && (
             <Button variant="success" onClick={() => navigate('/citas/nueva')}>
               + Nueva cita
             </Button>
@@ -152,41 +204,50 @@ function Citas() {
         }
       />
 
-      {esAdmin ? (
+      <div className="tabs-filtro">
+        <button
+          type="button"
+          className={'tab-btn' + (tabActual === 'todas' ? ' activo' : '')}
+          onClick={() => setTabActual('todas')}
+        >
+          Todas ({agendas.length})
+        </button>
+        <button
+          type="button"
+          className={'tab-btn' + (tabActual === 'proximas' ? ' activo' : '')}
+          onClick={() => setTabActual('proximas')}
+        >
+          Próximas
+        </button>
+        <button
+          type="button"
+          className={'tab-btn' + (tabActual === 'historial' ? ' activo' : '')}
+          onClick={() => setTabActual('historial')}
+        >
+          Historial
+        </button>
+      </div>
+
+      {esAdmin && (
         <div className={styles.filtroFecha}>
-          <label htmlFor="fecha-citas">Filtrar por Fecha:</label>
+          <label htmlFor="fecha-citas">Filtrar por fecha:</label>
           <input
             id="fecha-citas"
             type="date"
             value={fechaFiltro}
             onChange={(e) => setFechaFiltro(e.target.value)}
           />
-        </div>
-      ) : (
-        <div className="tabs-filtro">
-          <button
-            type="button"
-            className={'tab-btn' + (tabActual === 'todas' ? ' activo' : '')}
-            onClick={() => setTabActual('todas')}
-          >
-            Todas ({agendas.length})
-          </button>
-          <button
-            type="button"
-            className={'tab-btn' + (tabActual === 'proximas' ? ' activo' : '')}
-            onClick={() => setTabActual('proximas')}
-          >
-            Próximas
-          </button>
-          <button
-            type="button"
-            className={'tab-btn' + (tabActual === 'historial' ? ' activo' : '')}
-            onClick={() => setTabActual('historial')}
-          >
-            Historial
-          </button>
+          {fechaFiltro && (
+            <Button variant="outline" onClick={() => setFechaFiltro('')}>
+              Ver todas
+            </Button>
+          )}
         </div>
       )}
+
+      {aviso && <StatusMessage tono="exito" titulo={aviso} />}
+
+      {errorAccion && <StatusMessage tono="error" titulo={errorAccion} />}
 
       {cargando && <StatusMessage tono="cargando" titulo="Cargando citas..." />}
 
@@ -208,10 +269,8 @@ function Citas() {
         <div className={styles.citasLista}>
           {agendasFiltradas.map((agenda) => {
             const enProceso = idEnProceso === agenda.id_agenda;
-            const puedeGestionar = esAdmin || esEspecialista;
-            const puedeCancelarCliente =
-              !puedeGestionar &&
-              (agenda.estado_agenda === 'pendiente' || agenda.estado_agenda === 'aceptada');
+            const estadoEditable =
+              agenda.estado_agenda === 'pendiente' || agenda.estado_agenda === 'aceptada';
             const nombrePrincipal = agenda.servicios[0]?.nombre ?? 'Servicio de barbería';
 
             return (
@@ -229,6 +288,11 @@ function Citas() {
                           {esEspecialista ? agenda.cliente.nombre : agenda.especialista.nombre}
                         </strong>
                       </p>
+                      {esAdmin && (
+                        <p className={styles.citaPerson}>
+                          Cliente: <strong>{agenda.cliente.nombre}</strong>
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -269,7 +333,34 @@ function Citas() {
                   </div>
 
                   <div className={styles.citaCardAcciones}>
-                    {puedeCancelarCliente && (
+                    {/* Cliente y especialista reprograman; el administrador la edita. */}
+                    {estadoEditable && (
+                      <Button
+                        variant="primary"
+                        disabled={enProceso}
+                        onClick={() => setCitaEnEdicion(agenda)}
+                      >
+                        {esAdmin ? '✏️ Editar' : '📅 Reprogramar'}
+                      </Button>
+                    )}
+
+                    {/* Administrador: solo editar (arriba) y eliminar. */}
+                    {esAdmin && (
+                      <Button
+                        variant="danger"
+                        disabled={enProceso || agenda.estado_agenda === 'completada'}
+                        title={
+                          agenda.estado_agenda === 'completada'
+                            ? 'Las citas completadas se conservan como historial'
+                            : undefined
+                        }
+                        onClick={() => manejarEliminar(agenda.id_agenda)}
+                      >
+                        {enProceso ? 'Eliminando...' : '🗑️ Eliminar'}
+                      </Button>
+                    )}
+
+                    {esCliente && estadoEditable && (
                       <Button
                         variant="danger"
                         disabled={enProceso}
@@ -279,7 +370,7 @@ function Citas() {
                       </Button>
                     )}
 
-                    {puedeGestionar && agenda.estado_agenda === 'pendiente' && (
+                    {esEspecialista && agenda.estado_agenda === 'pendiente' && (
                       <>
                         <Button
                           variant="success"
@@ -298,7 +389,7 @@ function Citas() {
                       </>
                     )}
 
-                    {puedeGestionar && agenda.estado_agenda === 'aceptada' && (
+                    {esEspecialista && agenda.estado_agenda === 'aceptada' && (
                       <>
                         <Button
                           variant="success"
@@ -322,6 +413,17 @@ function Citas() {
             );
           })}
         </div>
+      )}
+
+      {citaEnEdicion && (
+        <ReprogramarCitaModal
+          agenda={citaEnEdicion}
+          titulo={esAdmin ? 'Editar cita' : 'Reprogramar cita'}
+          soloMismoEspecialista={!esAdmin}
+          avisarReconfirmacion={esCliente}
+          onCerrar={() => setCitaEnEdicion(null)}
+          onReprogramada={alReprogramar}
+        />
       )}
     </Layout>
   );

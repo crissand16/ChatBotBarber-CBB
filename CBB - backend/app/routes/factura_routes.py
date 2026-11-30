@@ -12,6 +12,7 @@ from app.controllers.factura_controller import (
     obtener_facturas,
     obtener_factura_por_id,
     obtener_factura_por_agenda,
+    obtener_facturas_cliente,
     actualizar_estado_factura
 )
 from app.models.usuario import Usuario
@@ -85,6 +86,33 @@ def listar(db: Session = Depends(get_db)):
     except Exception as error:
         return response_error(
             mensaje="Error al obtener la lista de facturas",
+            error=str(error),
+            code=500
+        )
+
+
+# =========================================================
+# LISTAR LAS FACTURAS DEL CLIENTE AUTENTICADO
+# =========================================================
+# Va antes de /{id_factura} para que FastAPI no intente
+# interpretar "mias" como un entero.
+
+@router.get("/mias", dependencies=[Depends(requerir_roles("cliente"))])
+def listar_mias(
+    db: Session = Depends(get_db),
+    actual: Usuario = Depends(get_usuario_actual)
+):
+    try:
+        registros = obtener_facturas_cliente(db, actual.id_usuario)
+        data = [FacturaOut.model_validate(r).model_dump() for r in registros]
+        return response_success(
+            mensaje="Tus facturas fueron obtenidas con éxito",
+            data=data,
+            code=200
+        )
+    except Exception as error:
+        return response_error(
+            mensaje="Error al obtener tus facturas",
             error=str(error),
             code=500
         )
