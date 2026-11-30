@@ -16,7 +16,7 @@ const ESTADO_A_CLASE: Record<string, string> = {
   pagada: 'badge-confirmada',
 };
 
-import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X, File, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 function Facturas() {
   const [facturas, setFacturas] = useState<Factura[]>([]);

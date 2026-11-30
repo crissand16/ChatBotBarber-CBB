@@ -26,7 +26,7 @@ import {
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import styles from './Perfil.module.css';
 
-import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X, File, RotateCcw, UserCog, Settings, LogOut, CaretsFromAxisHorizontal, CaretsToAxisHorizontal  } from 'lucide-react';
+import { Calendar, UserCog, Settings, LogOut, CaretsFromAxisHorizontal, CaretsToAxisHorizontal } from 'lucide-react';
 
 const ROL_ETIQUETA: Record<string, string> = {
   cliente: 'Cliente',

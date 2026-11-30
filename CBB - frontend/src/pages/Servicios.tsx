@@ -24,7 +24,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import styles from './Servicios.module.css';
 
-import { UserRound, Bot, Calendar, Scissors, Clock, ArrowRight, Search, X } from 'lucide-react';
+import { Search, X, Scissors, Clock } from 'lucide-react';
 
 const FORMULARIO_VACIO: ServicioFormState = {
   nombre_servicio: '',
