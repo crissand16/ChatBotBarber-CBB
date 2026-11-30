@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ClipboardEvent, KeyboardEvent } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import type { UsuarioLogin } from '../interfaces/UsuarioInter';
 import { useAuth } from '../context/AuthContext';
@@ -24,7 +24,6 @@ const SEGUNDOS_REENVIO_DEFECTO = 60;
 
 function VerificarCodigo() {
   const navigate = useNavigate();
-  const ubicacion = useLocation();
   const [searchParams] = useSearchParams();
   const { iniciarSesion } = useAuth();
 
@@ -32,12 +31,6 @@ function VerificarCodigo() {
   const modo: ModoVerificacion =
     searchParams.get('modo') === 'registro' ? 'registro' : 'login';
 
-  const estadoRuta = ubicacion.state as { expiraEnSegundos?: number } | null;
-  const segundosIniciales =
-    estadoRuta?.expiraEnSegundos && estadoRuta.expiraEnSegundos > 0
-      ? Math.min(estadoRuta.expiraEnSegundos, 300)
-      : SEGUNDOS_REENVIO_DEFECTO;
-  
   const [digitos, setDigitos] = useState<string[]>(
     Array(LONGITUD_CODIGO).fill('')
   );
@@ -45,11 +38,9 @@ function VerificarCodigo() {
   const [mensajeExito, setMensajeExito] = useState<string>('');
   const [cargando, setCargando] = useState<boolean>(false);
   const [reenviando, setReenviando] = useState<boolean>(false);
-  //const [segundosRestantes, setSegundosRestantes] =
-  // useState<number>(segundosIniciales);
   const [segundosRestantes, setSegundosRestantes] = useState(
-  SEGUNDOS_REENVIO_DEFECTO
-);
+    SEGUNDOS_REENVIO_DEFECTO
+  );
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
 
   useCargaGlobal(cargando || reenviando);

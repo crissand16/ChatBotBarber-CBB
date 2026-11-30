@@ -4,24 +4,7 @@ import Logo from './Logo';
 import type { SidebarProps } from '../interfaces/SidebarInter';
 import styles from './Sidebar.module.css';
 
-import {
-  Eye,
-  UserRound,
-  Lock,
-  EyeOff,
-  Mail,
-  LockKeyhole,
-  Phone,
-  IdCard,
-  ArrowLeft,
-  House,
-  Bot,
-  Calendar,
-  Scissors,
-  Clock,
-  MailQuestionMark,
-  LogOut
-} from "lucide-react";
+import { UserRound, House, Bot, Calendar, Scissors, Clock, MailQuestionMark, LogOut } from 'lucide-react';
 
 const ROL_ETIQUETA: Record<string, string> = {
   cliente: 'Cliente',

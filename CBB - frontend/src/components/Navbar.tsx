@@ -3,22 +3,7 @@ import type { NavbarProps } from '../interfaces/NavbarInter';
 import Logo from './Logo';
 import styles from './Navbar.module.css';
 
-import {
-  Eye,
-  UserRound,
-  Lock,
-  EyeOff,
-  Mail,
-  LockKeyhole,
-  Phone,
-  IdCard,
-  ArrowLeft,
-  House,
-  Bot,
-  Calendar,
-  Scissors,
-  Clock
-} from "lucide-react";
+import { UserRound } from 'lucide-react';
 
 // Barra superior que SOLO se muestra en pantallas angostas (ver
 // @media max-width: 640px en Navbar.module.css). Contiene el botón hamburguesa

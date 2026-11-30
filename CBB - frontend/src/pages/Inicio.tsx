@@ -8,22 +8,7 @@ import { obtenerServicios } from '../services/servicioService';
 import { useAuth } from '../context/AuthContext';
 import styles from './Inicio.module.css';
 
-import {
-  Eye,
-  UserRound,
-  Lock,
-  EyeOff,
-  Mail,
-  LockKeyhole,
-  Phone,
-  IdCard,
-  ArrowLeft,
-  House,
-  Bot,
-  Calendar,
-  Scissors,
-  Clock
-} from "lucide-react";
+import { UserRound, Bot, Calendar, Scissors, Clock } from 'lucide-react';
 
 const PASOS_BIENVENIDA = [
   {

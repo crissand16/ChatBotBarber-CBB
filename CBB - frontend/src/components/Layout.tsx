@@ -6,22 +6,7 @@ import Sidebar from './Sidebar';
 import type { LayoutProps } from '../interfaces/LayoutInter';
 import styles from './Layout.module.css';
 
-import {
-  Eye,
-  UserRound,
-  Lock,
-  EyeOff,
-  Mail,
-  LockKeyhole,
-  Phone,
-  IdCard,
-  ArrowLeft,
-  House,
-  Bot,
-  Calendar,
-  Scissors,
-  Clock
-} from "lucide-react";
+import { UserRound, House, Calendar, Scissors } from 'lucide-react';
 
 function Layout({ children }: LayoutProps) {
   const [menuAbierto, setMenuAbierto] = useState(false);
