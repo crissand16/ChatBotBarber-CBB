@@ -11,6 +11,30 @@
   --bg-card-hover: #192032;
   --bg-input: #151b28;
   --bg-input-focus: #1a2233;
+  --bg-body-gradient:
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.1) 0%, rgba(9, 13, 22, 0) 75%),
+    linear-gradient(180deg, #0d111b 0%, #090d16 100%);
+  --bg-sidebar: linear-gradient(180deg, #0e121d 0%, #090d16 100%);
+  --bg-navbar: rgba(12, 16, 26, 0.88);
+  --bg-bottom-nav: rgba(12, 16, 26, 0.94);
+  --bg-overlay: rgba(9, 13, 22, 0.72);
+  --bg-modal-overlay: rgba(9, 13, 22, 0.78);
+  --bg-table-head: #151b29;
+  --bg-hover-subtle: rgba(255, 255, 255, 0.04);
+  --bg-hover-faint: rgba(255, 255, 255, 0.02);
+  --bg-hero: radial-gradient(
+    circle at 50% 25%,
+    rgba(37, 99, 235, 0.16) 0%,
+    rgba(17, 22, 34, 0.98) 75%
+  );
+  --bg-selected-card: linear-gradient(180deg, #161e30 0%, #131825 100%);
+  --bg-role-promote: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(19, 24, 37, 0.55));
+  --bg-role-revert: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(19, 24, 37, 0.55));
+  --bg-switch-off: #334155;
+  --bg-switch-thumb: #e2e8f0;
+  --scrollbar-track: #0b0f19;
+  --scrollbar-thumb: #1f2739;
+  --scrollbar-thumb-hover: #2b364e;
 
   /* Compatibilidad con variables previas */
   --color-black: #090d16;
@@ -24,6 +48,9 @@
   --color-royal-blue: #2563eb;
   --color-royal-blue-hover: #1d4ed8;
   --color-royal-blue-light: #3b82f6;
+  --color-royal-blue-link: #93c5fd;
+  --color-royal-blue-active: #60a5fa;
+  --color-price: #38bdf8;
   --color-royal-blue-glow: rgba(37, 99, 235, 0.35);
   --color-royal-blue-subtle: rgba(37, 99, 235, 0.12);
   --color-royal-blue-dark: #1d4ed8;
@@ -31,27 +58,36 @@
   /* Acento de Acción / Éxito: Verde Esmeralda Vibrante */
   --color-success: #22c55e;
   --color-success-dark: #16a34a;
+  --color-success-text: #86efac;
+  --color-badge-success-text: #4ade80;
   --color-emerald-glow: rgba(34, 197, 94, 0.35);
   --color-emerald-subtle: rgba(34, 197, 94, 0.12);
 
   /* Acento de Peligro / Cancelación / Salida */
   --color-danger: #ef4444;
   --color-danger-dark: #dc2626;
+  --color-danger-text: #f87171;
+  --color-error-text: #fca5a5;
   --color-danger-subtle: rgba(239, 68, 68, 0.12);
 
   /* Acento Dorado / Barbero Premium / Calificaciones */
   --color-gold: #f59e0b;
   --color-gold-dark: #d97706;
+  --color-gold-text: #fbbf24;
   --color-gold-subtle: rgba(245, 158, 11, 0.15);
 
   /* Tipografía y Textos de Alto Contraste */
   --text-primary: #ffffff;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
+  --text-label: #cbd5e1;
   --text-disabled: #475569;
+  --text-on-accent: #ffffff;
 
   /* Bordes Refinados con Efecto Cristal */
   --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-row: rgba(255, 255, 255, 0.04);
+  --border-outline: rgba(255, 255, 255, 0.14);
   --border-card: #202738;
   --border-card-hover: rgba(59, 130, 246, 0.35);
   --border-focus: rgba(59, 130, 246, 0.55);
@@ -63,6 +99,11 @@
     0 14px 34px -4px rgba(0, 0, 0, 0.7),
     0 0 0 1px var(--border-card-hover),
     0 0 24px -6px var(--color-royal-blue-glow);
+  --shadow-modal:
+    0 20px 50px -10px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-sidebar: 4px 0 20px rgba(0, 0, 0, 0.4);
+  --shadow-bottom-nav: 0 -4px 20px rgba(0, 0, 0, 0.4);
   --shadow-glow-blue: 0 4px 18px var(--color-royal-blue-glow);
   --shadow-glow-green: 0 4px 18px var(--color-emerald-glow);
 
@@ -78,6 +119,106 @@
   --transition-fast: all 0.15s ease;
 }
 
+:root[data-theme='light'] {
+  /* ========================================================
+     MODO CLARO CHATBOTBARBER (CRISP LUXURY LIGHT THEME)
+  ======================================================== */
+
+  --bg-base: #f4f7fc;
+  --bg-surface: #eef2f9;
+  --bg-surface-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8faff;
+  --bg-input: #f8fafc;
+  --bg-input-focus: #ffffff;
+  --bg-body-gradient:
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.09) 0%, rgba(244, 247, 252, 0) 70%),
+    linear-gradient(180deg, #f8faff 0%, #edf2fa 100%);
+  --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f4f7fc 100%);
+  --bg-navbar: rgba(255, 255, 255, 0.9);
+  --bg-bottom-nav: rgba(255, 255, 255, 0.94);
+  --bg-overlay: rgba(241, 245, 249, 0.78);
+  --bg-modal-overlay: rgba(15, 23, 42, 0.45);
+  --bg-table-head: #f1f5f9;
+  --bg-hover-subtle: rgba(15, 23, 42, 0.045);
+  --bg-hover-faint: rgba(37, 99, 235, 0.03);
+  --bg-hero: radial-gradient(
+    circle at 50% 20%,
+    rgba(37, 99, 235, 0.11) 0%,
+    rgba(255, 255, 255, 0.98) 72%
+  );
+  --bg-selected-card: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  --bg-role-promote: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(239, 246, 255, 0.7));
+  --bg-role-revert: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(255, 251, 235, 0.8));
+  --bg-switch-off: #cbd5e1;
+  --bg-switch-thumb: #ffffff;
+  --scrollbar-track: #edf2fa;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+
+  /* Compatibilidad con variables previas */
+  --color-black: #0f172a;
+  --color-black-soft: #f8fafc;
+  --color-gray-bg: #f4f7fc;
+  --color-gray-border: #dce4f0;
+  --color-gray-text: #475569;
+
+  /* Acentos adaptados para máximo contraste sobre fondo claro */
+  --color-royal-blue: #2563eb;
+  --color-royal-blue-hover: #1d4ed8;
+  --color-royal-blue-light: #2563eb;
+  --color-royal-blue-link: #1d4ed8;
+  --color-royal-blue-active: #1d4ed8;
+  --color-price: #0284c7;
+  --color-royal-blue-glow: rgba(37, 99, 235, 0.24);
+  --color-royal-blue-subtle: rgba(37, 99, 235, 0.1);
+
+  --color-success: #16a34a;
+  --color-success-dark: #15803d;
+  --color-success-text: #15803d;
+  --color-badge-success-text: #15803d;
+  --color-emerald-glow: rgba(22, 163, 74, 0.24);
+  --color-emerald-subtle: rgba(22, 163, 74, 0.1);
+
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-danger-text: #dc2626;
+  --color-error-text: #b91c1c;
+  --color-danger-subtle: rgba(220, 38, 38, 0.1);
+
+  --color-gold: #d97706;
+  --color-gold-dark: #b45309;
+  --color-gold-text: #b45309;
+  --color-gold-subtle: rgba(245, 158, 11, 0.14);
+
+  /* Tipografía de alto contraste en claro */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-label: #334155;
+  --text-disabled: #94a3b8;
+  --text-on-accent: #ffffff;
+
+  /* Bordes y sombras suaves */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-row: rgba(15, 23, 42, 0.06);
+  --border-outline: rgba(15, 23, 42, 0.16);
+  --border-card: #dce4f0;
+  --border-card-hover: rgba(37, 99, 235, 0.35);
+  --border-focus: rgba(37, 99, 235, 0.45);
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border-subtle);
+  --shadow-card-hover:
+    0 14px 30px -6px rgba(37, 99, 235, 0.15),
+    0 0 0 1px var(--border-card-hover);
+  --shadow-modal:
+    0 20px 50px -10px rgba(15, 23, 42, 0.16),
+    0 0 0 1px var(--border-subtle);
+  --shadow-sidebar: 4px 0 24px rgba(15, 23, 42, 0.06);
+  --shadow-bottom-nav: 0 -4px 20px rgba(15, 23, 42, 0.08);
+}
+
 /* ========================================================
    RESET Y REGLAS BASE
 ======================================================== */
@@ -90,6 +231,10 @@
 
 html {
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 html,
@@ -111,15 +256,14 @@ body {
     Arial,
     sans-serif;
   background-color: var(--bg-base);
-  background-image:
-    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.1) 0%, rgba(9, 13, 22, 0) 75%),
-    linear-gradient(180deg, #0d111b 0%, #090d16 100%);
+  background-image: var(--bg-body-gradient);
   background-attachment: fixed;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.2s ease;
 }
 
 ::-webkit-scrollbar {
@@ -128,17 +272,17 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f19;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2739;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
-  border: 2px solid #0b0f19;
+  border: 2px solid var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2b364e;
+  background: var(--scrollbar-thumb-hover);
 }
 
 h1,
@@ -227,7 +371,7 @@ textarea {
 .form-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-label);
 }
 
 .form-group input,
@@ -260,9 +404,9 @@ textarea {
 .form-error {
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: var(--color-danger-subtle);
   border: 1px solid rgba(239, 68, 68, 0.28);
-  color: #fca5a5;
+  color: var(--color-error-text);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
@@ -272,9 +416,9 @@ textarea {
 .form-exito {
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background-color: rgba(34, 197, 94, 0.1);
+  background-color: var(--color-emerald-subtle);
   border: 1px solid rgba(34, 197, 94, 0.3);
-  color: #86efac;
+  color: var(--color-success-text);
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -285,7 +429,7 @@ textarea {
   border-radius: var(--radius-md);
   background-color: var(--color-gold-subtle);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  color: var(--color-gold-text);
   font-size: 14px;
   text-align: center;
 }
@@ -346,19 +490,19 @@ textarea {
 .badge-pendiente {
   background-color: var(--color-gold-subtle);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  color: var(--color-gold-text);
 }
 
 .badge-confirmada {
   background-color: var(--color-emerald-subtle);
   border: 1px solid rgba(34, 197, 94, 0.3);
-  color: #4ade80;
+  color: var(--color-badge-success-text);
 }
 
 .badge-cancelada {
   background-color: var(--color-danger-subtle);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: var(--color-danger-text);
 }
 
 .tabs-filtro {
@@ -388,7 +532,7 @@ textarea {
 .tab-btn.activo {
   background: var(--color-royal-blue);
   border-color: var(--color-royal-blue-light);
-  color: var(--text-primary);
+  color: var(--text-on-accent);
   box-shadow: var(--shadow-glow-blue);
 }
 
@@ -437,7 +581,7 @@ textarea {
 }
 
 .servicio-meta span:first-child {
-  color: #38bdf8;
+  color: var(--color-price);
   font-size: 18px;
   font-weight: 800;
 }

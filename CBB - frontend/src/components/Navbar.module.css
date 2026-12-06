@@ -10,7 +10,7 @@
   z-index: 30;
   height: 60px;
   padding: 0 16px;
-  background-color: rgba(12, 16, 26, 0.88);
+  background-color: var(--bg-navbar);
   backdrop-filter: blur(14px);
   color: var(--text-primary);
   border-bottom: 1px solid var(--border-subtle);
@@ -20,6 +20,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.navbarMobileRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .brandGroup {
@@ -43,7 +49,7 @@
   gap: 5px;
   width: 38px;
   height: 38px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-hover-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
   cursor: pointer;
@@ -51,7 +57,7 @@
 }
 
 .hamburguesa:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--color-royal-blue-subtle);
 }
 
 .hamburguesa span {

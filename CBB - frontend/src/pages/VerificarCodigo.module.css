@@ -1,5 +1,5 @@
 .correoDestacado {
-  color: #e2e8f0;
+  color: var(--text-primary);
   font-weight: 600;
   word-break: break-word;
 }
@@ -17,22 +17,22 @@
   text-align: center;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #ffffff;
-  background-color: #0b1324;
-  border: 1px solid #1e293b;
+  color: var(--text-primary);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-card);
   border-radius: 10px;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .otpInput:focus {
-  border-color: #3b82f6;
-  background-color: #0f172a;
+  border-color: var(--color-royal-blue-light);
+  background-color: var(--bg-input-focus);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
 
 .otpInputLleno {
-  border-color: #2563eb;
+  border-color: var(--color-royal-blue);
 }
 
 .otpInput:disabled {
@@ -43,12 +43,12 @@
 .ayudaVencimiento {
   margin: 10px 0 0;
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 .ayudaVencimiento strong {
-  color: #cbd5e1;
+  color: var(--text-label);
 }
 
 .reenviarBox {
@@ -59,11 +59,11 @@
   justify-content: center;
   gap: 6px;
   font-size: 0.88rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .contadorTexto {
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -71,7 +71,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #3b82f6;
+  color: var(--color-royal-blue-light);
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
@@ -79,7 +79,7 @@
 }
 
 .botonReenviar:hover:not(:disabled) {
-  color: #60a5fa;
+  color: var(--color-royal-blue-active);
 }
 
 .botonReenviar:disabled {

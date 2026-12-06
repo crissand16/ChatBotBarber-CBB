@@ -130,7 +130,7 @@
 
 .pqrTipoActivo {
   border-color: var(--color-royal-blue-light);
-  background: linear-gradient(180deg, #172033 0%, #131825 100%);
+  background: var(--bg-selected-card);
   box-shadow: 0 0 0 2px var(--color-royal-blue);
 }
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { NavbarProps } from '../interfaces/NavbarInter';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 import styles from './Navbar.module.css';
 
 import { UserRound } from 'lucide-react';
@@ -30,9 +31,12 @@ function Navbar({ menuAbierto, alAlternarMenu }: NavbarProps) {
         </div>
       </div>
 
-      <Link to="/perfil" className={styles.profileLink} aria-label="Ir a Mi Perfil">
-        <UserRound size={28} color="#007AFC" strokeWidth={1.8} />
-      </Link>
+      <div className={styles.navbarMobileRight}>
+        <ThemeToggle compact />
+        <Link to="/perfil" className={styles.profileLink} aria-label="Ir a Mi Perfil">
+          <UserRound size={28} color="#007AFC" strokeWidth={1.8} />
+        </Link>
+      </div>
     </header>
   );
 }

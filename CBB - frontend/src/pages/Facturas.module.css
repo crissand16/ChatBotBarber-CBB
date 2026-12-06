@@ -20,7 +20,7 @@
   letter-spacing: 0.05em;
   color: var(--text-secondary);
   padding: 15px 20px;
-  background-color: #151b29;
+  background-color: var(--bg-table-head);
   border-bottom: 1px solid var(--border-card);
 }
 
@@ -28,7 +28,7 @@
   padding: 15px 20px;
   font-size: 14px;
   color: var(--text-primary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border-row);
   vertical-align: middle;
 }
 
@@ -37,7 +37,7 @@
 }
 
 .tablaFacturas tbody tr:hover td {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--bg-hover-faint);
 }
 
 .total {
