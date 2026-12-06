@@ -21,7 +21,7 @@
   height: 84px;
   border-radius: 50%;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: var(--text-primary);
+  color: var(--text-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,7 +108,7 @@
 }
 
 .menuItem:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: var(--bg-hover-subtle);
 }
 
 .menuItemLeft {
@@ -129,7 +129,7 @@
   padding: 16px 20px;
   background: rgba(239, 68, 68, 0.05);
   border: none;
-  color: #f87171;
+  color: var(--color-danger-text);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;

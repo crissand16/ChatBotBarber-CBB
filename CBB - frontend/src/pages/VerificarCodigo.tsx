@@ -14,6 +14,7 @@ import {
 
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import ThemeToggle from '../components/ThemeToggle';
 import authStyles from './Auth.module.css';
 import styles from './VerificarCodigo.module.css';
 
@@ -192,6 +193,7 @@ function VerificarCodigo() {
 
   return (
     <main className={authStyles.authPage}>
+      <ThemeToggle className={authStyles.authThemeToggle} />
       <section className={authStyles.authCard}>
         <div className={authStyles.authHeader}>
           <Logo size={74} />

@@ -1,7 +1,7 @@
 .sidebar {
   width: 260px;
   min-height: 100vh;
-  background: linear-gradient(180deg, #0e121d 0%, #090d16 100%);
+  background: var(--bg-sidebar);
   border-right: 1px solid var(--border-subtle);
   color: var(--text-primary);
   display: flex;
@@ -11,7 +11,7 @@
   top: 0;
   z-index: 40;
   transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-sidebar);
 }
 
 .sidebarOverlay {
@@ -87,14 +87,14 @@
 }
 
 .sidebarLink:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--bg-hover-subtle);
   color: var(--text-primary);
   transform: translateX(3px);
 }
 
 .sidebarLinkActive {
   background: linear-gradient(90deg, rgba(37, 99, 235, 0.2) 0%, rgba(37, 99, 235, 0.06) 100%);
-  color: #60a5fa;
+  color: var(--color-royal-blue-active);
   font-weight: 700;
   border-color: rgba(59, 130, 246, 0.35);
   box-shadow: inset 3px 0 0 #3b82f6, 0 4px 14px rgba(37, 99, 235, 0.15);
@@ -113,7 +113,7 @@
   gap: 12px;
   background: rgba(239, 68, 68, 0.06);
   border: 1px solid rgba(239, 68, 68, 0.18);
-  color: #f87171;
+  color: var(--color-danger-text);
   padding: 11px 16px;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -125,7 +125,7 @@
 .sidebarLogout:hover {
   background-color: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--text-primary);
+  color: var(--text-on-accent);
   box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
   transform: translateY(-1px);
 }
@@ -175,7 +175,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: var(--bg-modal-overlay);
     backdrop-filter: blur(4px);
     z-index: 35;
     opacity: 0;

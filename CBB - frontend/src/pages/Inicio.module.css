@@ -1,17 +1,11 @@
 .bienvenidaHero {
   text-align: center;
-  background: radial-gradient(
-    circle at 50% 25%,
-    rgba(37, 99, 235, 0.16) 0%,
-    rgba(17, 22, 34, 0.98) 75%
-  );
+  background: var(--bg-hero);
   border: 1px solid var(--border-card);
   border-radius: 24px;
   padding: 50px 24px 44px;
   margin-bottom: 34px;
-  box-shadow:
-    0 16px 40px -10px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: var(--shadow-modal);
   position: relative;
   overflow: hidden;
 }
@@ -98,7 +92,7 @@
 }
 
 .verTodosLink:hover {
-  color: #93c5fd;
+  color: var(--color-royal-blue-link);
   text-decoration: underline;
 }
 
@@ -157,7 +151,7 @@
 }
 
 .destacadoPrice {
-  color: #38bdf8;
+  color: var(--color-price);
   font-weight: 800;
   font-size: 15px;
 }
@@ -172,7 +166,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-hover-subtle);
   border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;

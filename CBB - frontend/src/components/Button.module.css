@@ -58,24 +58,24 @@
 
 /* Peligro: Cancelar, Eliminar, Cerrar sesión */
 .danger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
   border-color: rgba(239, 68, 68, 0.3);
 }
 
 .danger:hover:not(:disabled) {
-  background: #ef4444;
+  background: var(--color-danger);
   color: #ffffff;
-  border-color: #ef4444;
+  border-color: var(--color-danger);
   box-shadow: 0 4px 18px rgba(239, 68, 68, 0.4);
   transform: translateY(-2px);
 }
 
 /* Contorno / Secundario elegante */
 .outline {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-hover-subtle);
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-outline);
   backdrop-filter: blur(8px);
 }
 

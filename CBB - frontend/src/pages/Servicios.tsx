@@ -350,7 +350,7 @@ function Servicios() {
               <div>
                 <div className="servicio-meta">
                   <span>${servicio.precio_servicio.toLocaleString('es-CO')}</span>
-                  <span> <Clock size={20} color="#ffffff" strokeWidth={1.8} /> {servicio.duracion_minutos_servicio} min</span>
+                  <span> <Clock size={20} color="currentColor" strokeWidth={1.8} /> {servicio.duracion_minutos_servicio} min</span>
                 </div>
 
                 {(esCliente || puedeGestionar) && (

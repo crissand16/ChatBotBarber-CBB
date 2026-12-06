@@ -3,6 +3,7 @@ import { useLocation, NavLink } from 'react-router-dom';
 
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import ThemeToggle from './ThemeToggle';
 import type { LayoutProps } from '../interfaces/LayoutInter';
 import styles from './Layout.module.css';
 
@@ -32,6 +33,9 @@ function Layout({ children }: LayoutProps) {
       <Sidebar abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
 
       <main className={styles.mainContent}>
+        <div className={styles.topUtilityBar}>
+          <ThemeToggle />
+        </div>
         {children}
       </main>
 
