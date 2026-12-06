@@ -10,7 +10,7 @@
 }
 
 .overlayFondo {
-  background: rgba(9, 13, 22, 0.72);
+  background: var(--bg-overlay);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }

@@ -24,7 +24,7 @@
   letter-spacing: 0.05em;
   color: var(--text-secondary);
   padding: 15px 20px;
-  background-color: #151b29;
+  background-color: var(--bg-table-head);
   border-bottom: 1px solid var(--border-card);
 }
 
@@ -32,7 +32,7 @@
   padding: 15px 20px;
   font-size: 14px;
   color: var(--text-primary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border-row);
   vertical-align: middle;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .tablaUsuarios tbody tr:hover td {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--bg-hover-faint);
 }
 
 .sinAcciones {
@@ -54,11 +54,11 @@
   padding: 16px 18px;
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(19, 24, 37, 0.55));
+  background: var(--bg-role-promote);
 }
 
 .cambioRolRevertir {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(19, 24, 37, 0.55));
+  background: var(--bg-role-revert);
 }
 
 .cambioRolEncabezado {
@@ -75,14 +75,14 @@
   display: grid;
   place-items: center;
   background: var(--color-royal-blue-subtle);
-  color: #93c5fd;
+  color: var(--color-royal-blue-link);
   font-size: 18px;
   line-height: 1;
 }
 
 .cambioRolRevertir .cambioRolIcono {
   background: var(--color-gold-subtle);
-  color: #fbbf24;
+  color: var(--color-gold-text);
 }
 
 .cambioRolTitulo {
@@ -107,7 +107,7 @@
   padding: 9px 14px;
   border: 1px solid var(--border-card);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-hover-faint);
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -144,7 +144,7 @@
   width: 38px;
   height: 22px;
   border-radius: var(--radius-pill);
-  background: #334155;
+  background: var(--bg-switch-off);
   transition: background-color 0.2s ease;
 }
 
@@ -156,7 +156,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #e2e8f0;
+  background: var(--bg-switch-thumb);
   transition: transform 0.2s ease;
 }
 

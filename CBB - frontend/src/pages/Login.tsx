@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import ThemeToggle from '../components/ThemeToggle';
 import styles from './Auth.module.css';
 
 const requiereVerificacion = (
@@ -92,6 +93,7 @@ function Login() {
 
   return (
     <main className={styles.authPage}>
+      <ThemeToggle className={styles.authThemeToggle} />
       <section className={styles.authCard}>
         <div className={styles.authHeader}>
           <Logo size={74} />

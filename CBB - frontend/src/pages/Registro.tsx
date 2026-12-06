@@ -25,6 +25,7 @@ import { obtenerMensajeError } from '../services/apiError';
 import { useCargaGlobal } from '../hooks/useCargaGlobal';
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import ThemeToggle from '../components/ThemeToggle';
 import styles from './Auth.module.css';
 
 function Registro() {
@@ -131,6 +132,7 @@ function Registro() {
 
   return (
     <main className={styles.authPage}>
+      <ThemeToggle className={styles.authThemeToggle} />
       <section className={`${styles.authCard} ${styles.registroCard}`}>
         <div className={styles.registroTopBar}>
           <Link to="/login" className={styles.backLink}>

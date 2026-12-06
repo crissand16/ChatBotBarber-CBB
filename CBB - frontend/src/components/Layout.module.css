@@ -9,10 +9,17 @@
   margin-left: 260px;
   width: calc(100% - 260px);
   min-height: 100vh;
-  padding: 34px 40px;
+  padding: 22px 40px 34px;
   animation: pageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   z-index: 1;
+}
+
+.topUtilityBar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
 /* Luz ambiental en esquina superior derecha */
@@ -37,14 +44,14 @@
   left: 0;
   right: 0;
   height: 64px;
-  background: rgba(12, 16, 26, 0.94);
+  background: var(--bg-bottom-nav);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-subtle);
   z-index: 29;
   justify-content: space-around;
   align-items: center;
   padding: 0 10px;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-bottom-nav);
 }
 
 .bottomNavItem {
@@ -88,6 +95,10 @@
 }
 
 @media (max-width: 640px) {
+  .topUtilityBar {
+    display: none;
+  }
+
   .bottomNavMobile {
     display: flex;
   }
